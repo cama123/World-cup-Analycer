@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>WorldCup IQ — AI Analytics Platform · FIFA 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   TOKENS & VARIABLES
+   ============================================================ */
+:root{
+  --bg0:#040608;--bg1:#080b12;--bg2:#0d1020;--bg3:#131828;--bg4:#192030;
+  --border:#1a2035;--border2:#222d48;--border3:#2a3858;
+  --text:#cdd8f0;--text2:#7d8fb0;--text3:#3e4f70;--text4:#28364f;
+  --cyan:#00d4ff;--cyan2:#00a8d4;--green:#00e676;--green2:#00b857;
+  --red:#ff2d55;--yellow:#ffd600;--blue:#3d8bff;--purple:#a855f7;
+  --gold:#fbbf24;--orange:#f97316;
+  --syne:'Syne',sans-serif;--mono:'JetBrains Mono',monospace;
+  --r-sm:6px;--r-md:10px;--r-lg:16px;--r-xl:22px;
+  --shadow:0 8px 48px rgba(0,0,0,.7);
+  --glow-c:0 0 24px rgba(0,212,255,.12);
+  --glow-g:0 0 24px rgba(0,230,118,.12);
+  --glow-p:0 0 24px rgba(168,85,247,.1);
+  --glow-gold:0 0 24px rgba(251,191,36,.1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;scroll-behavior:smooth}
+body{background:var(--bg0);color:var(--text);font-family:var(--syne);min-height:100vh;overflow-x:hidden;padding-bottom:72px}
+
+/* Grid background */
+body::before{content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(0,212,255,.018) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(0,212,255,.018) 1px,transparent 1px);
+  background-size:52px 52px;pointer-events:none;z-index:0}
+
+/* Ambient glows */
+body::after{content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse 60% 40% at 20% 0%,rgba(0,212,255,.04) 0%,transparent 60%),
+  radial-gradient(ellipse 40% 30% at 80% 80%,rgba(168,85,247,.04) 0%,transparent 60%);
+  pointer-events:none;z-index:0}
+
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:var(--bg1)}
+::-webkit-scrollbar-thumb{background:var(--border3);border-radius:3px}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+header{position:sticky;top:0;z-index:300;background:rgba(4,6,8,.92);
+  border-bottom:1px solid var(--border);backdrop-filter:blur(24px);
+  height:54px;padding:0 16px;display:flex;align-items:center;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--gold),var(--orange));
+  border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;
+  box-shadow:0 0 16px rgba(251,191,36,.3)}
+.logo-name{font-family:var(--syne);font-weight:800;font-size:15px;letter-spacing:-.3px}
+.logo-name em{color:var(--gold);font-style:normal}
+.logo-sub{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-top:1px}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.status-pill{display:flex;align-items:center;gap:6px;background:var(--bg2);
+  border:1px solid var(--border2);border-radius:20px;padding:4px 10px;
+  font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.5px;cursor:pointer;transition:all .2s}
+.status-pill:hover{border-color:var(--gold);color:var(--gold)}
+.status-dot{width:5px;height:5px;border-radius:50%;background:var(--text3);flex-shrink:0}
+.status-dot.live{background:var(--green);box-shadow:0 0 6px var(--green);animation:blink 2s infinite}
+.status-dot.error{background:var(--red);box-shadow:0 0 6px var(--red)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* ============================================================
+   BOTTOM NAV
+   ============================================================ */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:300;
+  background:rgba(4,6,8,.96);border-top:1px solid var(--border);backdrop-filter:blur(24px);
+  display:flex;height:64px;padding:0 4px;padding-bottom:env(safe-area-inset-bottom)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;cursor:pointer;font-family:var(--mono);font-size:9px;color:var(--text3);
+  letter-spacing:.5px;text-transform:uppercase;transition:all .2s;border:none;background:none;
+  padding:8px 4px;border-top:2px solid transparent;position:relative}
+.nav-item.active{color:var(--gold);border-top-color:var(--gold)}
+.nav-item:not(.active):hover{color:var(--text2)}
+.nav-icon{font-size:18px;line-height:1}
+
+/* ============================================================
+   MAIN LAYOUT
+   ============================================================ */
+main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:16px 14px;
+  display:flex;flex-direction:column;gap:12px}
+
+/* TAB PANELS */
+.tab-panel{display:none}.tab-panel.active{display:flex;flex-direction:column;gap:12px}
+
+/* ============================================================
+   CARDS
+   ============================================================ */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px;
+  position:relative;overflow:hidden}
+.card-gold{border-color:rgba(251,191,36,.2);box-shadow:var(--glow-gold)}
+.card-cyan{border-color:rgba(0,212,255,.2);box-shadow:var(--glow-c)}
+.card-green{border-color:rgba(0,230,118,.2);box-shadow:var(--glow-g)}
+.card-purple{border-color:rgba(168,85,247,.2);box-shadow:var(--glow-p)}
+.card-red{border-color:rgba(255,45,85,.2);box-shadow:0 0 24px rgba(255,45,85,.08)}
+
+/* Section label */
+.sl{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:2px;
+  text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.sl::after{content:'';flex:1;height:1px;background:var(--border)}
+.sl-gold{color:var(--gold)}.sl-gold::after{background:rgba(251,191,36,.2)}
+.sl-cyan{color:var(--cyan)}.sl-cyan::after{background:rgba(0,212,255,.2)}
+.sl-green{color:var(--green)}.sl-green::after{background:rgba(0,230,118,.2)}
+.sl-purple{color:var(--purple)}.sl-purple::after{background:rgba(168,85,247,.2)}
+
+/* Tags */
+.tag{font-size:9px;padding:2px 7px;border-radius:20px;letter-spacing:.5px;border:1px solid;white-space:nowrap;font-family:var(--mono)}
+.tag-gold{color:var(--gold);border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.08)}
+.tag-cyan{color:var(--cyan);border-color:rgba(0,212,255,.25);background:rgba(0,212,255,.06)}
+.tag-green{color:var(--green);border-color:rgba(0,230,118,.25);background:rgba(0,230,118,.06)}
+.tag-red{color:var(--red);border-color:rgba(255,45,85,.25);background:rgba(255,45,85,.06)}
+.tag-purple{color:var(--purple);border-color:rgba(168,85,247,.25);background:rgba(168,85,247,.06)}
+.tag-yellow{color:var(--yellow);border-color:rgba(255,214,0,.25);background:rgba(255,214,0,.06)}
+
+/* Buttons */
+.btn-primary{background:linear-gradient(135deg,var(--gold),var(--orange));color:#000;border:none;
+  border-radius:var(--r-md);padding:14px 20px;font-family:var(--mono);font-weight:700;font-size:13px;
+  letter-spacing:.5px;cursor:pointer;transition:all .2s;display:flex;align-items:center;
+  justify-content:center;gap:8px;width:100%;box-shadow:0 4px 20px rgba(251,191,36,.2)}
+.btn-primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 28px rgba(251,191,36,.3)}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn-secondary{background:transparent;border:1px solid var(--border2);color:var(--text2);
+  border-radius:var(--r-md);padding:10px 16px;font-family:var(--mono);font-size:12px;
+  cursor:pointer;transition:all .2s}
+.btn-secondary:hover{border-color:var(--gold);color:var(--gold)}
+.btn-cyan{background:linear-gradient(135deg,var(--cyan),var(--blue));color:#000;border:none;
+  border-radius:var(--r-md);padding:14px;font-family:var(--mono);font-weight:700;font-size:13px;
+  cursor:pointer;transition:all .2s;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-cyan:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 24px rgba(0,212,255,.25)}
+.btn-cyan:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* ============================================================
+   HERO — DASHBOARD TAB
+   ============================================================ */
+.hero{background:linear-gradient(135deg,rgba(251,191,36,.06) 0%,rgba(249,115,22,.04) 50%,rgba(168,85,247,.04) 100%);
+  border:1px solid rgba(251,191,36,.15);border-radius:var(--r-xl);padding:24px 20px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'⚽';position:absolute;right:-10px;top:-10px;font-size:100px;opacity:.04;transform:rotate(-15deg)}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(251,191,36,.1);
+  border:1px solid rgba(251,191,36,.25);border-radius:20px;padding:4px 12px;
+  font-family:var(--mono);font-size:10px;color:var(--gold);letter-spacing:1px;margin-bottom:14px}
+.hero-title{font-size:clamp(22px,6vw,32px);font-weight:800;letter-spacing:-1px;line-height:1.1;margin-bottom:8px}
+.hero-title span{color:var(--gold)}
+.hero-sub{font-family:var(--mono);font-size:11px;color:var(--text2);line-height:1.7;max-width:380px;margin:0 auto 18px}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hs{background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:10px;padding:12px 8px;text-align:center}
+.hs-num{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--gold);line-height:1}
+.hs-lbl{font-family:var(--mono);font-size:9px;color:var(--text3);margin-top:3px;text-transform:uppercase;letter-spacing:.5px}
+
+/* Quick actions */
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.quick-card{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-md);
+  padding:14px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:10px}
+.quick-card:hover{border-color:var(--gold);transform:translateY(-1px)}
+.quick-icon{font-size:22px;flex-shrink:0}
+.quick-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px}
+.quick-desc{font-family:var(--mono);font-size:10px;color:var(--text3)}
+
+/* Top teams odds */
+.champion-odds{display:flex;flex-direction:column;gap:6px}
+.co-item{display:flex;align-items:center;gap:10px;padding:9px 12px;
+  background:var(--bg3);border:1px solid var(--border);border-radius:var(--r-md);transition:all .2s}
+.co-item:hover{border-color:var(--border3)}
+.co-rank{font-family:var(--mono);font-size:11px;color:var(--text3);width:18px;text-align:right;flex-shrink:0}
+.co-flag{font-size:20px;flex-shrink:0;width:28px;text-align:center}
+.co-name{flex:1;font-size:13px;font-weight:600}
+.co-bar-wrap{width:80px;height:4px;background:var(--bg4);border-radius:4px;overflow:hidden}
+.co-bar{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--gold),var(--orange));transition:width 1s ease}
+.co-pct{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--gold);width:36px;text-align:right;flex-shrink:0}
+
+/* ============================================================
+   SCOUT / MATCH ANALYZER TAB
+   ============================================================ */
+.matchup-grid{display:grid;grid-template-columns:1fr 38px 1fr;gap:8px;align-items:end;margin-bottom:12px}
+.vs-pill{height:44px;display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:10px;font-weight:700;color:var(--gold);
+  background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.15);border-radius:8px;letter-spacing:1px}
+.scout-field{display:flex;flex-direction:column;gap:5px;position:relative}
+.scout-lbl{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase}
+.si-wrap{position:relative}
+.scout-input{width:100%;background:var(--bg1);border:1px solid var(--border2);border-radius:8px;
+  padding:11px 32px 11px 12px;color:var(--text);font-family:var(--syne);font-size:14px;font-weight:600;
+  outline:none;transition:border-color .15s,box-shadow .15s}
+.scout-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(251,191,36,.08)}
+.scout-input::placeholder{color:var(--text3);font-weight:400;font-size:12px}
+.scout-input.confirmed{border-color:rgba(0,230,118,.4);background:rgba(0,230,118,.03)}
+.si-clear{position:absolute;right:9px;top:50%;transform:translateY(-50%);background:none;border:none;
+  color:var(--text3);cursor:pointer;font-size:15px;padding:2px;display:none}
+.si-clear.visible{display:block}
+.si-clear:hover{color:var(--red)}
+
+/* Dropdown */
+.scout-dd{display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;
+  background:var(--bg3);border:1px solid var(--border2);border-radius:10px;z-index:200;
+  max-height:280px;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,.7)}
+.scout-dd.open{display:block}
+.sd-item{padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--border);
+  transition:background .1s;display:flex;align-items:center;gap:10px}
+.sd-item:last-child{border-bottom:none}
+.sd-item:hover,.sd-item.focused{background:var(--bg2)}
+.sd-flag{font-size:18px;flex-shrink:0;width:24px;text-align:center}
+.sd-info{flex:1;min-width:0}
+.sd-name{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sd-name mark{background:rgba(251,191,36,.2);color:var(--gold);border-radius:2px;font-weight:700}
+.sd-meta{font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:1px}
+.sd-rating{font-family:var(--mono);font-size:10px;color:var(--text3);text-align:right;flex-shrink:0}
+.sd-no-results{padding:16px;text-align:center;font-family:var(--mono);font-size:12px;color:var(--text3)}
+.sd-section{padding:5px 12px;font-family:var(--mono);font-size:9px;color:var(--text3);
+  letter-spacing:1.5px;text-transform:uppercase;background:var(--bg0);border-bottom:1px solid var(--border)}
+
+/* Confirmed badge */
+.confirmed-badge{display:none;margin-top:5px;background:rgba(0,230,118,.06);
+  border:1px solid rgba(0,230,118,.18);border-radius:8px;padding:7px 10px;align-items:center;gap:8px}
+.confirmed-badge.visible{display:flex}
+.cb-flag{font-size:16px;flex-shrink:0}
+.cb-name{font-size:12px;font-weight:700;color:var(--green);flex:1}
+.cb-meta{font-family:var(--mono);font-size:10px;color:var(--text3)}
+.cb-change{font-family:var(--mono);font-size:10px;color:var(--text3);cursor:pointer;text-decoration:underline}
+.cb-change:hover{color:var(--cyan)}
+
+/* ============================================================
+   TEAM STAT CARDS
+   ============================================================ */
+.stc{background:var(--bg1);border:1px solid var(--border);border-radius:var(--r-md);padding:14px;
+  display:flex;flex-direction:column;gap:10px;transition:border-color .2s}
+.stc.loaded{border-color:rgba(251,191,36,.2)}
+.stc-hdr{display:flex;align-items:center;gap:10px}
+.stc-flag{font-size:28px;flex-shrink:0;width:40px;text-align:center}
+.stc-info{flex:1;min-width:0}
+.stc-name{font-weight:700;font-size:14px;color:var(--text)}
+.stc-meta{font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:1px}
+.stc-badges{display:flex;gap:5px;flex-shrink:0;flex-wrap:wrap}
+.sb{font-family:var(--mono);font-size:9px;padding:2px 7px;border-radius:20px;
+  letter-spacing:.5px;white-space:nowrap;border:1px solid}
+.sb-home{color:var(--cyan);border-color:rgba(0,212,255,.3);background:rgba(0,212,255,.06)}
+.sb-away{color:var(--blue);border-color:rgba(61,139,255,.3);background:rgba(61,139,255,.06)}
+.sb-live{color:var(--green);border-color:rgba(0,230,118,.3);background:rgba(0,230,118,.06)}
+.sb-demo{color:var(--yellow);border-color:rgba(255,214,0,.3);background:rgba(255,214,0,.04)}
+.stc-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.ss{background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:7px 5px;text-align:center}
+.ss-val{font-family:var(--mono);font-size:14px;font-weight:700;line-height:1}
+.ss-lbl{font-family:var(--mono);font-size:8px;color:var(--text3);margin-top:3px;letter-spacing:.3px}
+.stc-form{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.stc-form-lbl{font-family:var(--mono);font-size:9px;color:var(--text3);width:40px;flex-shrink:0}
+.fd{width:26px;height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;font-weight:700}
+.fd.W{background:rgba(0,230,118,.18);border:1.5px solid rgba(0,230,118,.4);color:var(--green)}
+.fd.D{background:rgba(255,214,0,.1);border:1.5px solid rgba(255,214,0,.3);color:var(--yellow)}
+.fd.L{background:rgba(255,45,85,.1);border:1.5px solid rgba(255,45,85,.3);color:var(--red)}
+
+/* Odds inputs */
+.ig3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.ig2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.input-group{display:flex;flex-direction:column;gap:4px}
+.ilbl{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:.5px;text-transform:uppercase}
+.ni{background:var(--bg1);border:1px solid var(--border2);border-radius:7px;
+  padding:9px 10px;color:var(--text);font-family:var(--mono);font-size:14px;width:100%;
+  outline:none;transition:border-color .15s;-webkit-appearance:none}
+.ni:focus{border-color:var(--gold)}
+select.ni{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%233e4f70' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;padding-right:26px}
+select.ni option{background:var(--bg2)}
+
+/* Toggle */
+.toggle-row{display:flex;align-items:center;gap:10px}
+.toggle-lbl{font-size:12px;color:var(--text2);flex:1}
+.toggle{position:relative;width:40px;height:22px}
+.toggle input{display:none}
+.toggle-track{position:absolute;inset:0;background:var(--bg3);border:1px solid var(--border2);
+  border-radius:22px;cursor:pointer;transition:all .2s}
+.toggle input:checked~.toggle-track{background:rgba(251,191,36,.2);border-color:var(--gold)}
+.toggle-thumb{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;
+  background:var(--text3);transition:all .2s;pointer-events:none}
+.toggle input:checked~.toggle-track .toggle-thumb{left:21px;background:var(--gold);box-shadow:0 0 8px rgba(251,191,36,.4)}
+.expand{display:none}.expand.visible{display:block}
+.divider{height:1px;background:var(--border);margin:12px 0}
+.forma-row{display:flex;align-items:center;gap:5px;margin-bottom:7px;flex-wrap:wrap}
+.forma-lbl{font-family:var(--mono);font-size:10px;color:var(--text3);width:50px;flex-shrink:0}
+.forma-slot{width:33px;height:33px;border:2px solid var(--border2);border-radius:7px;
+  display:flex;align-items:center;justify-content:center;font-family:var(--mono);
+  font-size:11px;font-weight:700;cursor:pointer;user-select:none;transition:all .15s;color:var(--text3)}
+.forma-slot[data-v="W"]{background:rgba(0,230,118,.12);border-color:rgba(0,230,118,.35);color:var(--green)}
+.forma-slot[data-v="D"]{background:rgba(255,214,0,.08);border-color:rgba(255,214,0,.25);color:var(--yellow)}
+.forma-slot[data-v="L"]{background:rgba(255,45,85,.1);border-color:rgba(255,45,85,.28);color:var(--red)}
+
+/* ============================================================
+   LOADING
+   ============================================================ */
+.loading-card{display:none;background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:32px;text-align:center}
+.loading-card.visible{display:block}
+.spinner{width:32px;height:32px;border:3px solid var(--border2);border-top-color:var(--gold);
+  border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-txt{font-family:var(--mono);color:var(--text2);font-size:12px;margin-bottom:12px}
+.loading-steps{display:flex;flex-direction:column;gap:5px;align-items:center}
+.lstep{font-family:var(--mono);font-size:11px;display:flex;align-items:center;gap:7px}
+.lstep.done{color:var(--green)}.lstep.active{color:var(--gold)}.lstep.pending{color:var(--text3)}
+
+/* ============================================================
+   RESULTS
+   ============================================================ */
+#rPanel{display:none;flex-direction:column;gap:12px}
+
+/* Match header */
+.match-hdr{text-align:center;padding:20px}
+.mh-wc{font-family:var(--mono);font-size:10px;color:var(--gold);letter-spacing:2px;margin-bottom:8px;text-transform:uppercase}
+.mh-teams{font-size:clamp(16px,5vw,22px);font-weight:800;letter-spacing:-0.5px;color:var(--text)}
+.mh-meta{font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:4px}
+.lambda-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
+.lchip{background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:10px;padding:10px 8px;text-align:center}
+.lchip-lbl{font-family:var(--mono);font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}
+.lchip-val{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--gold);line-height:1;margin:2px 0}
+.lchip-sub{font-family:var(--mono);font-size:8px;color:var(--text3)}
+
+/* Probability cards */
+.prob-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.pc{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r-md);
+  padding:14px 10px;text-align:center;transition:all .3s}
+.pc.dom{border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.05);box-shadow:var(--glow-gold)}
+.pc-pct{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--text);line-height:1}
+.pc-pct.dom{color:var(--gold)}
+.pc-lbl{font-family:var(--mono);font-size:9px;color:var(--text3);margin-top:4px;letter-spacing:.5px;text-transform:uppercase}
+.pc-team{font-size:11px;font-weight:600;color:var(--text2);margin-top:2px}
+.pc-bar{height:3px;border-radius:3px;background:var(--border);margin-top:10px;overflow:hidden}
+.pc-fill{height:100%;width:0;border-radius:3px;transition:width 1s ease}
+
+/* Markets grid */
+.mkt-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mkt-item{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r-md);
+  padding:11px 12px;display:flex;justify-content:space-between;align-items:center}
+.mkt-lbl{font-family:var(--mono);font-size:10px;color:var(--text3)}
+.mkt-val{font-family:var(--mono);font-size:14px;font-weight:700}
+
+/* Value bets */
+.vb-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r-md);
+  padding:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:7px;transition:border-color .2s}
+.vb-card.val{border-color:rgba(0,230,118,.25);background:rgba(0,230,118,.03)}
+.vb-card.noval{opacity:.75}
+.vb-mkt{font-size:13px;font-weight:600;margin-bottom:5px}
+.vb-det{display:flex;gap:10px;flex-wrap:wrap}
+.vb-det span{font-family:var(--mono);font-size:10px;color:var(--text3)}
+.vb-det strong{color:var(--text);margin-left:2px}
+.vb-ev{font-family:var(--mono);font-size:16px;font-weight:700}
+.vb-ev.pos{color:var(--green)}.vb-ev.neg{color:var(--red)}
+.kb-w{height:3px;background:var(--bg4);border-radius:3px;overflow:hidden;margin-top:6px}
+.kb{height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));border-radius:3px;width:0;transition:width 1s}
+.badge{font-family:var(--mono);font-size:9px;padding:2px 7px;border-radius:20px;
+  border:1px solid;letter-spacing:.5px}
+.badge-g{color:var(--green);border-color:rgba(0,230,118,.3);background:rgba(0,230,118,.08)}
+.badge-r{color:var(--red);border-color:rgba(255,45,85,.3);background:rgba(255,45,85,.06)}
+
+/* Confidence */
+.conf-bar-wrap{height:8px;background:var(--bg3);border-radius:8px;overflow:hidden;margin:10px 0 6px}
+.conf-bar{height:100%;width:0;border-radius:8px;
+  background:linear-gradient(90deg,var(--gold),var(--green));transition:width 1.2s ease}
+.conf-labels{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;color:var(--text3)}
+
+/* Confidence tiers */
+.conf-tier{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;
+  font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.5px;border:1px solid}
+.ct-high{color:var(--green);border-color:rgba(0,230,118,.3);background:rgba(0,230,118,.06)}
+.ct-med{color:var(--yellow);border-color:rgba(255,214,0,.3);background:rgba(255,214,0,.06)}
+.ct-low{color:var(--orange);border-color:rgba(249,115,22,.3);background:rgba(249,115,22,.06)}
+.ct-chaos{color:var(--red);border-color:rgba(255,45,85,.3);background:rgba(255,45,85,.06)}
+
+/* Verdict */
+.verdict-box{background:rgba(251,191,36,.05);border:1px solid rgba(251,191,36,.2);
+  border-radius:var(--r-md);padding:14px;margin-top:12px}
+.verdict-title{font-family:var(--mono);font-size:10px;color:var(--gold);letter-spacing:2px;
+  text-transform:uppercase;margin-bottom:6px}
+.verdict-text{font-size:13px;line-height:1.65;color:var(--text2)}
+.verdict-text strong{color:var(--text)}
+.verdict-text em{color:var(--gold);font-style:normal}
+
+/* Analysis text */
+.conc-body p{font-size:13px;line-height:1.7;color:var(--text2);margin-bottom:10px}
+.conc-body p strong{color:var(--text)}
+.conc-body p em{color:var(--cyan);font-style:normal}
+.conc-body p:last-child{margin-bottom:0}
+
+/* Score matrix */
+.matrix-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.matrix-t{border-collapse:collapse;font-family:var(--mono);font-size:10px;width:100%}
+.matrix-t th{padding:5px;text-align:center;color:var(--text3);background:var(--bg3);font-weight:600}
+.matrix-t td{padding:5px;text-align:center;color:var(--text3);border:1px solid var(--border)}
+.matrix-t td.h1{background:rgba(251,191,36,.06);color:var(--yellow)}
+.matrix-t td.h2{background:rgba(251,191,36,.14);color:var(--gold)}
+.matrix-t td.h3{background:rgba(251,191,36,.25);color:#fff;font-weight:700}
+
+/* Risk row */
+.ri-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ri{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r-md);
+  padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.ri-icon{font-size:18px}
+.ri-lbl{font-family:var(--mono);font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}
+.ri-val{font-family:var(--mono);font-size:14px;font-weight:700}
+
+/* ============================================================
+   MONTE CARLO / SIMULATION TAB
+   ============================================================ */
+.sim-intro{font-size:12px;color:var(--text2);line-height:1.7;padding:12px;
+  background:rgba(168,85,247,.04);border:1px solid rgba(168,85,247,.12);border-radius:10px;margin-bottom:14px}
+.sim-intro strong{color:var(--purple)}
+.sim-controls{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.sim-type-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sim-type-btn{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-md);
+  padding:12px;cursor:pointer;transition:all .2s;text-align:center;font-family:var(--mono);
+  font-size:11px;color:var(--text2);letter-spacing:.5px}
+.sim-type-btn.active{border-color:var(--purple);color:var(--purple);background:rgba(168,85,247,.06)}
+.sim-type-btn:hover:not(.active){border-color:var(--border3);color:var(--text)}
+.sim-type-icon{font-size:22px;display:block;margin-bottom:4px}
+
+/* Champion odds bars */
+.champ-list{display:flex;flex-direction:column;gap:6px}
+.champ-item{display:flex;align-items:center;gap:10px;padding:9px 12px;
+  background:var(--bg3);border:1px solid var(--border);border-radius:var(--r-md)}
+.champ-pos{font-family:var(--mono);font-size:10px;color:var(--text3);width:18px;text-align:right;flex-shrink:0}
+.champ-flag{font-size:18px;flex-shrink:0;width:24px;text-align:center}
+.champ-name{flex:1;font-size:13px;font-weight:600}
+.champ-bar-w{flex:1;height:5px;background:var(--bg4);border-radius:5px;overflow:hidden}
+.champ-bar{height:100%;border-radius:5px;transition:width 1.2s ease}
+.champ-pct{font-family:var(--mono);font-size:12px;font-weight:700;width:40px;text-align:right;flex-shrink:0}
+.champ-change{font-family:var(--mono);font-size:10px;width:36px;text-align:right;flex-shrink:0}
+
+/* Radar chart (canvas) */
+.radar-container{display:flex;justify-content:center;align-items:center;padding:10px 0}
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+.overlay{display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.85);
+  backdrop-filter:blur(16px);align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r-xl);
+  padding:24px;max-width:500px;width:100%;box-shadow:var(--shadow);max-height:90vh;overflow-y:auto}
+.modal-h{font-weight:800;font-size:17px;margin-bottom:5px}
+.modal-sub{font-size:12px;color:var(--text2);margin-bottom:18px;line-height:1.7}
+.modal-sub a{color:var(--cyan)}
+.modal-sub code{font-family:var(--mono);background:var(--bg3);padding:1px 5px;border-radius:4px;font-size:11px;color:var(--gold)}
+.mrow{margin-bottom:12px}
+.mlbl{font-family:var(--mono);font-size:9px;color:var(--text3);margin-bottom:4px;letter-spacing:1px;text-transform:uppercase}
+.minput{width:100%;background:var(--bg1);border:1px solid var(--border2);border-radius:7px;
+  padding:9px 11px;color:var(--text);font-family:var(--mono);font-size:13px;outline:none;transition:border-color .15s}
+.minput:focus{border-color:var(--gold)}
+.mselect{width:100%;background:var(--bg1);border:1px solid var(--border2);border-radius:7px;
+  padding:9px 11px;color:var(--text);font-family:var(--mono);font-size:13px;outline:none;cursor:pointer;-webkit-appearance:none}
+.mselect option{background:var(--bg2)}
+.mactions{display:flex;gap:8px;margin-top:16px}
+.mbtn{flex:1;padding:11px;background:linear-gradient(135deg,var(--gold),var(--orange));color:#000;
+  border:none;border-radius:7px;font-family:var(--mono);font-weight:700;font-size:12px;cursor:pointer;transition:all .15s}
+.mbtn:hover{opacity:.9}
+.mbtn-ghost{padding:11px 16px;background:transparent;border:1px solid var(--border2);
+  color:var(--text2);border-radius:7px;font-family:var(--mono);font-size:12px;cursor:pointer;transition:all .15s}
+.mbtn-ghost:hover{border-color:var(--text2);color:var(--text)}
+
+/* Diag */
+.diag-panel{display:none;margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
+.diag-panel.visible{display:block}
+.diag-title{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}
+.diag-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:7px;font-size:12px;line-height:1.5}
+.diag-icon{flex-shrink:0;width:16px;text-align:center}
+.diag-text{color:var(--text2);flex:1}.diag-text strong{color:var(--text)}
+.diag-text code{font-family:var(--mono);font-size:10px;background:var(--bg3);padding:1px 4px;border-radius:3px;color:var(--gold);word-break:break-all}
+.diag-ok{color:var(--green)}.diag-err{color:var(--red)}.diag-warn{color:var(--yellow)}
+.test-btn{margin-top:10px;width:100%;background:var(--bg3);border:1px solid var(--border2);
+  color:var(--text2);border-radius:7px;padding:9px;font-family:var(--mono);font-size:11px;
+  cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:5px}
+.test-btn:hover{border-color:var(--gold);color:var(--gold)}
+.test-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* ============================================================
+   WORLD CUP NATIONS TAB
+   ============================================================ */
+.nations-search{width:100%;background:var(--bg1);border:1px solid var(--border2);border-radius:8px;
+  padding:10px 14px;color:var(--text);font-family:var(--syne);font-size:14px;outline:none;
+  transition:border-color .15s;margin-bottom:12px}
+.nations-search:focus{border-color:var(--gold)}
+.nations-search::placeholder{color:var(--text3)}
+.nations-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nation-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-md);
+  padding:12px;cursor:pointer;transition:all .2s}
+.nation-card:hover{border-color:rgba(251,191,36,.3);transform:translateY(-1px)}
+.nation-card.active{border-color:var(--gold);background:rgba(251,191,36,.04)}
+.nc-flag{font-size:28px;margin-bottom:6px}
+.nc-name{font-size:13px;font-weight:700;margin-bottom:2px}
+.nc-meta{font-family:var(--mono);font-size:10px;color:var(--text3)}
+.nc-stats{display:flex;gap:8px;margin-top:8px}
+.nc-stat{flex:1;background:var(--bg3);border-radius:6px;padding:5px;text-align:center}
+.nc-stat-val{font-family:var(--mono);font-size:12px;font-weight:700}
+.nc-stat-lbl{font-family:var(--mono);font-size:8px;color:var(--text3)}
+
+/* Detail panel */
+.nation-detail{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px}
+.nd-header{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.nd-flag{font-size:48px}
+.nd-title{font-size:22px;font-weight:800;letter-spacing:-.5px}
+.nd-sub{font-family:var(--mono);font-size:11px;color:var(--text3)}
+.nd-stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.nd-stat{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r-md);padding:10px;text-align:center}
+.nd-stat-val{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--gold)}
+.nd-stat-lbl{font-family:var(--mono);font-size:9px;color:var(--text3);text-transform:uppercase;margin-top:2px;letter-spacing:.5px}
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.fi{animation:fadeUp .35s ease both}
+.d1{animation-delay:.05s}.d2{animation-delay:.1s}.d3{animation-delay:.15s}.d4{animation-delay:.2s}
+
+/* Radar canvas */
+canvas.radar{display:block;max-width:280px;width:100%;margin:0 auto}
+
+/* Responsive */
+@media(max-width:480px){
+  .stc-stats{grid-template-columns:repeat(3,1fr)}
+  .ig3{grid-template-columns:1fr 1fr;gap:7px}
+  .nations-grid{grid-template-columns:1fr}
+  .hero-stats{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <a class="logo" href="#">
+    <div class="logo-icon">🏆</div>
+    <div>
+      <div class="logo-name">WorldCup <em>IQ</em></div>
+      <div class="logo-sub">AI Analytics · FIFA 2026</div>
+    </div>
+  </a>
+  <div class="hdr-r">
+    <div class="status-pill" onclick="openModal()">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">DEMO</span>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main>
+
+  <!-- ====== TAB: DASHBOARD ====== -->
+  <div class="tab-panel active" id="tab-dashboard">
+
+    <div class="hero fi">
+      <div class="hero-badge">🌍 FIFA WORLD CUP 2026 · USA · CAN · MEX</div>
+      <h1 class="hero-title">AI Sports<br><span>Analytics</span></h1>
+      <p class="hero-sub">Motor probabilístico de última generación para el Mundial 2026. Poisson avanzado · Monte Carlo · xG · Value Bets.</p>
+      <div class="hero-stats">
+        <div class="hs"><div class="hs-num">48</div><div class="hs-lbl">Selecciones</div></div>
+        <div class="hs"><div class="hs-num">104</div><div class="hs-lbl">Partidos</div></div>
+        <div class="hs"><div class="hs-num">32</div><div class="hs-lbl">Días</div></div>
+      </div>
+    </div>
+
+    <div class="card card-gold fi d1">
+      <div class="sl sl-gold">ACCESO RÁPIDO</div>
+      <div class="quick-grid">
+        <div class="quick-card" onclick="switchTab('match')">
+          <div class="quick-icon">⚔️</div>
+          <div><div class="quick-title">Analizar Partido</div><div class="quick-desc">Probabilidades · xG · Value</div></div>
+        </div>
+        <div class="quick-card" onclick="switchTab('simulation')">
+          <div class="quick-icon">🎲</div>
+          <div><div class="quick-title">Monte Carlo</div><div class="quick-desc">100k simulaciones del torneo</div></div>
+        </div>
+        <div class="quick-card" onclick="switchTab('nations')">
+          <div class="quick-icon">🌍</div>
+          <div><div class="quick-title">Selecciones</div><div class="quick-desc">Stats · xG · Rankings</div></div>
+        </div>
+        <div class="quick-card" onclick="openModal()">
+          <div class="quick-icon">⚙️</div>
+          <div><div class="quick-title">API Config</div><div class="quick-desc">Datos en tiempo real</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card fi d2">
+      <div class="sl sl-gold">FAVORITOS AL TÍTULO <span class="tag tag-gold">MONTE CARLO</span></div>
+      <div class="champion-odds" id="dashChampOdds"></div>
+    </div>
+
+  </div>
+
+  <!-- ====== TAB: MATCH ANALYZER ====== -->
+  <div class="tab-panel" id="tab-match">
+
+    <div class="card card-purple fi">
+      <div class="sl sl-purple">ANALIZADOR DE PARTIDOS <span class="tag tag-purple">FIFA 2026</span></div>
+      <p style="font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:14px;padding:10px 12px;background:rgba(168,85,247,.04);border:1px solid rgba(168,85,247,.1);border-radius:8px">
+        Seleccioná dos selecciones mundialistas. El sistema calcula probabilidades con <strong style="color:var(--purple)">Poisson + xG + forma + contexto de torneo</strong>.
+      </p>
+
+      <div class="matchup-grid">
+        <div class="scout-field">
+          <div class="scout-lbl">🏠 Local</div>
+          <div class="si-wrap">
+            <input type="text" class="scout-input" id="siHome" placeholder="ej: Argentina, Brasil..." autocomplete="off" spellcheck="false">
+            <button class="si-clear" id="siHomeClear" onclick="clearScoutInput('home')">✕</button>
+            <div class="scout-dd" id="sdHome"></div>
+          </div>
+          <div class="confirmed-badge" id="cbHome">
+            <div class="cb-flag" id="cbHomeFlag">🏳️</div>
+            <div>
+              <div class="cb-name" id="cbHomeName">—</div>
+              <div class="cb-meta" id="cbHomeMeta">—</div>
+            </div>
+            <span class="cb-change" onclick="clearScoutInput('home')">cambiar</span>
+          </div>
+        </div>
+
+        <div class="vs-pill">VS</div>
+
+        <div class="scout-field">
+          <div class="scout-lbl">✈️ Visitante</div>
+          <div class="si-wrap">
+            <input type="text" class="scout-input" id="siAway" placeholder="ej: Francia, España..." autocomplete="off" spellcheck="false">
+            <button class="si-clear" id="siAwayClear" onclick="clearScoutInput('away')">✕</button>
+            <div class="scout-dd" id="sdAway"></div>
+          </div>
+          <div class="confirmed-badge" id="cbAway">
+            <div class="cb-flag" id="cbAwayFlag">🏳️</div>
+            <div>
+              <div class="cb-name" id="cbAwayName">—</div>
+              <div class="cb-meta" id="cbAwayMeta">—</div>
+            </div>
+            <span class="cb-change" onclick="clearScoutInput('away')">cambiar</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="scoutBtn" onclick="runMatchAnalysis()" style="margin-top:4px">
+        ⚽ ANALIZAR PARTIDO MUNDIALISTA
+      </button>
+
+      <div id="scoutResults" style="margin-top:12px;display:none;flex-direction:column;gap:8px"></div>
+      <div id="scoutCTA" style="display:none;margin-top:10px">
+        <button class="btn-cyan" onclick="analyzeFromScout()">⚡ EJECUTAR MODELO PROBABILÍSTICO</button>
+      </div>
+    </div>
+
+    <!-- Cuotas -->
+    <div class="card fi d1" id="oddsCard" style="display:none">
+      <div class="sl sl-cyan">CUOTAS DE CASA <span class="tag tag-cyan">DECIMAL</span></div>
+      <div class="ig3" style="margin-bottom:8px">
+        <div class="input-group"><div class="ilbl">1 Local</div><input type="number" class="ni" id="odd1" value="1.90" step="0.05" min="0"></div>
+        <div class="input-group"><div class="ilbl">X Empate</div><input type="number" class="ni" id="oddX" value="3.20" step="0.05" min="0"></div>
+        <div class="input-group"><div class="ilbl">2 Visitante</div><input type="number" class="ni" id="odd2" value="4.00" step="0.05" min="0"></div>
+      </div>
+      <div class="ig3">
+        <div class="input-group"><div class="ilbl">Over 2.5</div><input type="number" class="ni" id="oddOver" value="2.10" step="0.05" min="0"></div>
+        <div class="input-group"><div class="ilbl">Under 2.5</div><input type="number" class="ni" id="oddUnder" value="1.75" step="0.05" min="0"></div>
+        <div class="input-group"><div class="ilbl">BTTS Sí</div><input type="number" class="ni" id="oddBTTS" value="1.80" step="0.05" min="0"></div>
+      </div>
+    </div>
+
+    <!-- Manual adjust -->
+    <div class="card fi d2" id="manualCard" style="display:none">
+      <div class="toggle-row" style="margin-bottom:0">
+        <span class="toggle-lbl">✏️ Ajustar parámetros manualmente</span>
+        <label class="toggle">
+          <input type="checkbox" id="manualToggle" onchange="this.closest('.card').querySelector('.expand').classList.toggle('visible',this.checked)">
+          <div class="toggle-track"><div class="toggle-thumb"></div></div>
+        </label>
+      </div>
+      <div class="expand" id="manualSec">
+        <div class="divider"></div>
+        <div class="sl" style="margin-bottom:10px">FACTOR CAMPO NEUTRO / LOCAL</div>
+        <div class="input-group" style="margin-bottom:12px">
+          <select class="ni" id="homeFactor">
+            <option value="1.0" selected>Campo neutro — Mundial</option>
+            <option value="1.08">Leve ventaja sede +8%</option>
+            <option value="1.15">Ventaja moderada +15%</option>
+            <option value="1.20">Alta ventaja +20%</option>
+          </select>
+        </div>
+        <div class="sl" style="margin-bottom:10px">PARÁMETROS xG</div>
+        <div class="ig2" style="margin-bottom:12px">
+          <div class="input-group"><div class="ilbl">⬆️ xG Local</div><input type="number" class="ni" id="homeAttack" value="1.60" step="0.05" min="0"></div>
+          <div class="input-group"><div class="ilbl">⬇️ xGA Local</div><input type="number" class="ni" id="homeDefense" value="0.85" step="0.05" min="0"></div>
+          <div class="input-group"><div class="ilbl">⬆️ xG Visit</div><input type="number" class="ni" id="awayAttack" value="1.35" step="0.05" min="0"></div>
+          <div class="input-group"><div class="ilbl">⬇️ xGA Visit</div><input type="number" class="ni" id="awayDefense" value="1.05" step="0.05" min="0"></div>
+        </div>
+        <div class="sl" style="margin-bottom:8px">FORMA RECIENTE</div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:8px;font-family:var(--mono)">Tap para ciclar: W → D → L</div>
+        <div class="forma-row"><span class="forma-lbl">LOCAL:</span>
+          <div class="forma-slot" data-team="home" data-v="W">W</div><div class="forma-slot" data-team="home" data-v="W">W</div>
+          <div class="forma-slot" data-team="home" data-v="D">D</div><div class="forma-slot" data-team="home" data-v="W">W</div>
+          <div class="forma-slot" data-team="home" data-v="L">L</div>
+        </div>
+        <div class="forma-row"><span class="forma-lbl">VISIT:</span>
+          <div class="forma-slot" data-team="away" data-v="W">W</div><div class="forma-slot" data-team="away" data-v="L">L</div>
+          <div class="forma-slot" data-team="away" data-v="D">D</div><div class="forma-slot" data-team="away" data-v="L">L</div>
+          <div class="forma-slot" data-team="away" data-v="W">W</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOADING -->
+    <div class="loading-card" id="loadingCard">
+      <div class="spinner"></div>
+      <div class="loading-txt" id="loadingTxt">Ejecutando motor probabilístico...</div>
+      <div class="loading-steps" id="loadingSteps"></div>
+    </div>
+
+    <!-- RESULTS PANEL -->
+    <div id="rPanel">
+      <div class="card match-hdr fi card-gold">
+        <div class="mh-wc">🏆 FIFA WORLD CUP 2026</div>
+        <div class="mh-teams" id="rTitle">— vs —</div>
+        <div class="mh-meta" id="rMeta">—</div>
+        <div class="lambda-row">
+          <div class="lchip">
+            <div class="lchip-lbl" id="rHL">Local</div>
+            <div class="lchip-val" id="rLH">—</div>
+            <div class="lchip-sub">xG esperados</div>
+          </div>
+          <div class="lchip">
+            <div class="lchip-lbl">TOTAL</div>
+            <div class="lchip-val" id="rLT">—</div>
+            <div class="lchip-sub">goles esperados</div>
+          </div>
+          <div class="lchip">
+            <div class="lchip-lbl" id="rAL">Visitante</div>
+            <div class="lchip-val" id="rLA">—</div>
+            <div class="lchip-sub">xG esperados</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card fi d1">
+        <div class="sl sl-gold">PROBABILIDADES <span class="tag tag-gold">POISSON + xG</span></div>
+        <div class="prob-grid">
+          <div class="pc" id="pcH">
+            <div class="pc-pct" id="ppH">—</div>
+            <div class="pc-lbl">Local</div>
+            <div class="pc-team" id="ptH">—</div>
+            <div class="pc-bar"><div class="pc-fill" id="pbH" style="background:var(--cyan)"></div></div>
+          </div>
+          <div class="pc" id="pcD">
+            <div class="pc-pct" id="ppD">—</div>
+            <div class="pc-lbl">Empate</div>
+            <div class="pc-team">—</div>
+            <div class="pc-bar"><div class="pc-fill" id="pbD" style="background:var(--yellow)"></div></div>
+          </div>
+          <div class="pc" id="pcA">
+            <div class="pc-pct" id="ppA">—</div>
+            <div class="pc-lbl">Visitante</div>
+            <div class="pc-team" id="ptA">—</div>
+            <div class="pc-bar"><div class="pc-fill" id="pbA" style="background:var(--blue)"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card fi d2">
+        <div class="sl sl-cyan">MERCADOS</div>
+        <div class="mkt-grid">
+          <div class="mkt-item">
+            <span class="mkt-lbl">📈 Over 2.5</span>
+            <span class="mkt-val" id="rOver" style="color:var(--cyan)">—</span>
+          </div>
+          <div class="mkt-item">
+            <span class="mkt-lbl">📉 Under 2.5</span>
+            <span class="mkt-val" id="rUnder" style="color:var(--blue)">—</span>
+          </div>
+          <div class="mkt-item">
+            <span class="mkt-lbl">⚽ BTTS Sí</span>
+            <span class="mkt-val" id="rBTTS" style="color:var(--green)">—</span>
+          </div>
+          <div class="mkt-item">
+            <span class="mkt-lbl">🚫 BTTS No</span>
+            <span class="mkt-val" id="rNoBTTS" style="color:var(--red)">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card fi d2">
+        <div class="sl sl-green">VALUE BETS <span class="tag tag-gold">EV · KELLY</span></div>
+        <div id="vbC">
+          <div style="color:var(--text3);font-family:var(--mono);font-size:12px;padding:8px 0">Ingresá cuotas para ver el análisis de value bets.</div>
+        </div>
+      </div>
+
+      <div class="card fi d3">
+        <div class="sl sl-gold">NIVEL DE CONFIANZA</div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+          <div id="confTierBadge" class="conf-tier ct-med">◉ MEDIUM</div>
+          <div style="font-family:var(--mono);font-size:20px;font-weight:700;color:var(--gold)" id="confPct">—</div>
+        </div>
+        <div class="conf-bar-wrap"><div class="conf-bar" id="confFill"></div></div>
+        <div class="conf-labels"><span>Incierto</span><span>Alto</span></div>
+      </div>
+
+      <div class="card fi d3">
+        <div class="sl sl-purple">ANÁLISIS TÁCTICO IA</div>
+        <div class="conc-body" id="concBody"></div>
+      </div>
+
+      <div class="card fi d4">
+        <div class="sl">RIESGO / MÉTRICAS</div>
+        <div class="ri-row" id="riskRow"></div>
+      </div>
+
+      <div class="card fi d4">
+        <div class="sl">MATRIZ DE MARCADORES <span class="tag tag-cyan">POISSON</span></div>
+        <div class="matrix-wrap">
+          <table class="matrix-t" id="matrixT"></table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ====== TAB: SIMULATION ====== -->
+  <div class="tab-panel" id="tab-simulation">
+
+    <div class="card card-purple fi">
+      <div class="sl sl-purple">MONTE CARLO ENGINE <span class="tag tag-purple">100K SIMS</span></div>
+      <div class="sim-intro">
+        El motor de <strong>simulación Monte Carlo</strong> ejecuta 100.000 iteraciones del torneo completo usando el modelo Poisson calibrado con datos reales de selecciones clasificadas al Mundial 2026. Los resultados reflejan probabilidades de avance, campeón, sorpresas y dark horses.
+      </div>
+
+      <div class="sl" style="margin-bottom:10px">TIPO DE SIMULACIÓN</div>
+      <div class="sim-type-grid" style="margin-bottom:14px">
+        <div class="sim-type-btn active" id="simBtn-champion" onclick="selectSimType('champion')">
+          <span class="sim-type-icon">🏆</span>CAMPEÓN
+        </div>
+        <div class="sim-type-btn" id="simBtn-semi" onclick="selectSimType('semi')">
+          <span class="sim-type-icon">4️⃣</span>SEMIFINALES
+        </div>
+        <div class="sim-type-btn" id="simBtn-match" onclick="selectSimType('match')">
+          <span class="sim-type-icon">⚔️</span>PARTIDO
+        </div>
+        <div class="sim-type-btn" id="simBtn-dark" onclick="selectSimType('dark')">
+          <span class="sim-type-icon">🎭</span>DARK HORSES
+        </div>
+      </div>
+
+      <button class="btn-primary" id="simRunBtn" onclick="runSimulation()">
+        🎲 SIMULAR 100.000 TORNEOS
+      </button>
+    </div>
+
+    <div class="loading-card" id="simLoadingCard">
+      <div class="spinner"></div>
+      <div class="loading-txt" id="simLoadingTxt">Ejecutando simulaciones...</div>
+    </div>
+
+    <div id="simResults" style="display:none;flex-direction:column;gap:12px">
+
+      <div class="card card-gold fi">
+        <div class="sl sl-gold">PROBABILIDADES DE CAMPEÓN <span class="tag tag-gold">100K SIMS</span></div>
+        <div class="champ-list" id="champList"></div>
+      </div>
+
+      <div class="card fi d1">
+        <div class="sl sl-purple">ANÁLISIS DE ESCENARIOS</div>
+        <div id="simAnalysis" style="font-size:13px;line-height:1.7;color:var(--text2)"></div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ====== TAB: NATIONS ====== -->
+  <div class="tab-panel" id="tab-nations">
+
+    <div class="card card-gold fi">
+      <div class="sl sl-gold">SELECCIONES MUNDIALISTAS <span class="tag tag-gold">FIFA 2026</span></div>
+      <input type="text" class="nations-search" id="nationsSearch" placeholder="🔍 Buscar selección..." oninput="filterNations()">
+      <div class="nations-grid" id="nationsGrid"></div>
+    </div>
+
+    <div id="nationDetailPanel" style="display:none"></div>
+
+  </div>
+
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" id="nav-dashboard" onclick="switchTab('dashboard')">
+    <span class="nav-icon">🏠</span>INICIO
+  </button>
+  <button class="nav-item" id="nav-match" onclick="switchTab('match')">
+    <span class="nav-icon">⚔️</span>PARTIDO
+  </button>
+  <button class="nav-item" id="nav-simulation" onclick="switchTab('simulation')">
+    <span class="nav-icon">🎲</span>MONTE CARLO
+  </button>
+  <button class="nav-item" id="nav-nations" onclick="switchTab('nations')">
+    <span class="nav-icon">🌍</span>NACIONES
+  </button>
+</nav>
+
+<!-- API MODAL -->
+<div class="overlay" id="apiModal">
+  <div class="modal">
+    <div class="modal-h">⚙️ Configuración API</div>
+    <div class="modal-sub">
+      Conectá con <a href="https://www.api-football.com" target="_blank">API-Football</a> para datos reales.<br>
+      Tu key se guarda localmente. Sin key, el sistema usa datos WorldCup IQ de referencia.
+    </div>
+    <div class="mrow">
+      <div class="mlbl">API KEY</div>
+      <input type="password" class="minput" id="modalKey" placeholder="Pegá tu key de API-Football aquí">
+    </div>
+    <div class="mrow">
+      <div class="mlbl">TEMPORADA</div>
+      <select class="mselect" id="modalSeason"></select>
+    </div>
+    <div class="diag-panel" id="diagPanel">
+      <div class="diag-title">DIAGNÓSTICO</div>
+      <div id="diagContent"></div>
+    </div>
+    <button class="test-btn" id="testBtn" onclick="testApiConnection()">🔄 Probar conexión</button>
+    <div class="mactions">
+      <button class="mbtn" onclick="saveApiKey()">💾 GUARDAR</button>
+      <button class="mbtn-ghost" onclick="closeModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CONFIG
+   ============================================================ */
+const CURRENT_SEASON = 2025;
+const CFG = {
+  apiKey: localStorage.getItem('ba_key') || '',
+  season: parseInt(localStorage.getItem('ba_season')) || CURRENT_SEASON,
+  leagues: [2,3,140,39,78,61,135,94,88,144,1,307,1128,128,203],
+  leagueAvg: 1.35, // promedio goles internacionales es menor
+  maxGoals: 8,
+  minEV: 0.03,
+  minEdge: 0.04,
+};
+if (CFG.apiKey) updateStatusPill('live');
+
+/* ============================================================
+   WORLD CUP 2026 DATABASE — 48 SELECCIONES
+   ============================================================ */
+const WC_DB = [
+  // GRUPO A — Americas
+  {id:'arg',name:'Argentina',flag:'🇦🇷',fifa:1,conf:'CONMEBOL',xg:2.18,xga:0.72,form:['W','W','W','D','W'],titles:3,group:'A'},
+  {id:'bra',name:'Brasil',flag:'🇧🇷',fifa:5,conf:'CONMEBOL',xg:1.95,xga:0.88,form:['W','W','D','W','W'],titles:5,group:'A'},
+  {id:'fra',name:'Francia',flag:'🇫🇷',fifa:2,conf:'UEFA',xg:2.05,xga:0.95,form:['W','D','W','W','L'],titles:2,group:'B'},
+  {id:'eng',name:'Inglaterra',flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',fifa:3,conf:'UEFA',xg:1.88,xga:0.90,form:['W','W','D','W','D'],titles:1,group:'B'},
+  {id:'esp',name:'España',flag:'🇪🇸',fifa:7,conf:'UEFA',xg:2.12,xga:0.78,form:['W','W','W','W','D'],titles:1,group:'C'},
+  {id:'ger',name:'Alemania',flag:'🇩🇪',fifa:12,conf:'UEFA',xg:1.75,xga:1.10,form:['W','D','W','L','W'],titles:4,group:'C'},
+  {id:'por',name:'Portugal',flag:'🇵🇹',fifa:6,conf:'UEFA',xg:1.92,xga:0.95,form:['W','W','W','D','W'],titles:0,group:'D'},
+  {id:'ned',name:'Países Bajos',flag:'🇳🇱',fifa:8,conf:'UEFA',xg:1.80,xga:0.88,form:['W','D','W','W','L'],titles:0,group:'D'},
+  {id:'bel',name:'Bélgica',flag:'🇧🇪',fifa:4,conf:'UEFA',xg:1.68,xga:0.92,form:['W','W','D','W','W'],titles:0,group:'E'},
+  {id:'uru',name:'Uruguay',flag:'🇺🇾',fifa:14,conf:'CONMEBOL',xg:1.55,xga:0.82,form:['W','D','W','D','W'],titles:2,group:'E'},
+  {id:'col',name:'Colombia',flag:'🇨🇴',fifa:9,conf:'CONMEBOL',xg:1.72,xga:0.98,form:['W','W','W','D','W'],titles:0,group:'F'},
+  {id:'usa',name:'Estados Unidos',flag:'🇺🇸',fifa:16,conf:'CONCACAF',xg:1.52,xga:1.05,form:['W','D','W','W','L'],titles:0,group:'F'},
+  {id:'mex',name:'México',flag:'🇲🇽',fifa:15,conf:'CONCACAF',xg:1.42,xga:1.12,form:['W','D','D','W','L'],titles:0,group:'G'},
+  {id:'jpn',name:'Japón',flag:'🇯🇵',fifa:17,conf:'AFC',xg:1.65,xga:0.92,form:['W','W','D','W','W'],titles:0,group:'G'},
+  {id:'mar',name:'Marruecos',flag:'🇲🇦',fifa:13,conf:'CAF',xg:1.48,xga:0.80,form:['W','D','W','W','D'],titles:0,group:'H'},
+  {id:'sen',name:'Senegal',flag:'🇸🇳',fifa:18,conf:'CAF',xg:1.42,xga:0.98,form:['W','W','D','L','W'],titles:0,group:'H'},
+  {id:'cro',name:'Croacia',flag:'🇭🇷',fifa:10,conf:'UEFA',xg:1.58,xga:0.88,form:['D','W','W','D','W'],titles:0,group:'I'},
+  {id:'den',name:'Dinamarca',flag:'🇩🇰',fifa:21,conf:'UEFA',xg:1.62,xga:0.85,form:['W','W','D','W','W'],titles:0,group:'I'},
+  {id:'sui',name:'Suiza',flag:'🇨🇭',fifa:19,conf:'UEFA',xg:1.55,xga:0.90,form:['W','D','W','W','D'],titles:0,group:'J'},
+  {id:'tur',name:'Türkiye',flag:'🇹🇷',fifa:26,conf:'UEFA',xg:1.48,xga:1.05,form:['W','W','D','L','W'],titles:0,group:'J'},
+  {id:'aus',name:'Australia',flag:'🇦🇺',fifa:23,conf:'AFC',xg:1.35,xga:1.08,form:['W','D','W','L','D'],titles:0,group:'K'},
+  {id:'kor',name:'Corea del Sur',flag:'🇰🇷',fifa:22,conf:'AFC',xg:1.45,xga:1.00,form:['W','W','D','W','L'],titles:0,group:'K'},
+  {id:'ira',name:'Irán',flag:'🇮🇷',fifa:20,conf:'AFC',xg:1.38,xga:1.02,form:['W','D','W','D','W'],titles:0,group:'L'},
+  {id:'ecu',name:'Ecuador',flag:'🇪🇨',fifa:30,conf:'CONMEBOL',xg:1.35,xga:1.10,form:['W','D','L','W','D'],titles:0,group:'L'},
+  {id:'gha',name:'Ghana',flag:'🇬🇭',fifa:32,conf:'CAF',xg:1.28,xga:1.15,form:['D','W','L','W','D'],titles:0,group:'M'},
+  {id:'cam',name:'Camerún',flag:'🇨🇲',fifa:34,conf:'CAF',xg:1.25,xga:1.18,form:['W','L','D','W','L'],titles:0,group:'M'},
+  {id:'pol',name:'Polonia',flag:'🇵🇱',fifa:25,conf:'UEFA',xg:1.42,xga:1.08,form:['W','D','W','D','L'],titles:0,group:'N'},
+  {id:'aut',name:'Austria',flag:'🇦🇹',fifa:24,conf:'UEFA',xg:1.52,xga:0.98,form:['W','W','D','W','W'],titles:0,group:'N'},
+  {id:'mex',name:'México',flag:'🇲🇽',fifa:15,conf:'CONCACAF',xg:1.42,xga:1.12,form:['W','D','D','W','L'],titles:0,group:'G'},
+  {id:'can',name:'Canadá',flag:'🇨🇦',fifa:40,conf:'CONCACAF',xg:1.28,xga:1.20,form:['D','W','D','W','L'],titles:0,group:'B'},
+  {id:'sco',name:'Escocia',flag:'🏴󠁧󠁢󠁳󠁣󠁴󠁿',fifa:35,conf:'UEFA',xg:1.35,xga:1.10,form:['W','D','L','W','D'],titles:0,group:'F'},
+  {id:'hun',name:'Hungría',flag:'🇭🇺',fifa:33,conf:'UEFA',xg:1.30,xga:1.15,form:['W','D','W','L','D'],titles:0,group:'G'},
+  {id:'rom',name:'Rumanía',flag:'🇷🇴',fifa:38,conf:'UEFA',xg:1.22,xga:1.18,form:['D','W','L','D','W'],titles:0,group:'H'},
+  {id:'alg',name:'Argelia',flag:'🇩🇿',fifa:36,conf:'CAF',xg:1.32,xga:1.05,form:['W','W','D','W','D'],titles:0,group:'I'},
+  {id:'civ',name:'Costa de Marfil',flag:'🇨🇮',fifa:39,conf:'CAF',xg:1.28,xga:1.12,form:['W','D','W','L','W'],titles:0,group:'J'},
+  {id:'qat',name:'Catar',flag:'🇶🇦',fifa:37,conf:'AFC',xg:1.18,xga:1.25,form:['L','D','W','D','L'],titles:0,group:'K'},
+  {id:'bol',name:'Bolivia',flag:'🇧🇴',fifa:78,conf:'CONMEBOL',xg:1.05,xga:1.45,form:['L','D','L','W','L'],titles:0,group:'N'},
+];
+
+// Remove duplicates
+const DB = WC_DB.filter((v,i,a)=>a.findIndex(t=>t.id===v.id)===i);
+
+/* ============================================================
+   CHAMPION PROBABILITIES (Monte Carlo pre-computed baseline)
+   ============================================================ */
+const CHAMP_PROBS = [
+  {id:'arg',pct:22.4,color:'#74b9ff'},{id:'fra',pct:16.8,color:'#0984e3'},
+  {id:'bra',pct:14.2,color:'#00b894'},{id:'esp',pct:12.1,color:'#e17055'},
+  {id:'eng',pct:9.8,color:'#fdcb6e'},{id:'por',pct:7.2,color:'#e84393'},
+  {id:'ger',pct:5.4,color:'#636e72'},{id:'ned',pct:3.8,color:'#f39c12'},
+  {id:'mar',pct:2.2,color:'#27ae60'},{id:'col',pct:1.8,color:'#e74c3c'},
+  {id:'jpn',pct:1.4,color:'#e84393'},{id:'bel',pct:1.2,color:'#f1c40f'},
+  {id:'cro',pct:0.9,color:'#e74c3c'},{id:'uru',pct:0.8,color:'#74b9ff'},
+];
+
+/* ============================================================
+   INIT DASHBOARD
+   ============================================================ */
+function initDashboard() {
+  const el = document.getElementById('dashChampOdds');
+  const top10 = CHAMP_PROBS.slice(0,10);
+  const max = top10[0].pct;
+  el.innerHTML = top10.map((c,i) => {
+    const team = DB.find(t=>t.id===c.id);
+    if (!team) return '';
+    const w = (c.pct/max*100).toFixed(1);
+    return `<div class="co-item">
+      <span class="co-rank">${i+1}</span>
+      <span class="co-flag">${team.flag}</span>
+      <span class="co-name">${team.name}</span>
+      <div class="co-bar-wrap"><div class="co-bar" style="width:${w}%" data-w="${w}"></div></div>
+      <span class="co-pct">${c.pct}%</span>
+    </div>`;
+  }).join('');
+  setTimeout(()=>{document.querySelectorAll('.co-bar').forEach(b=>b.style.width=b.dataset.w+'%')},100);
+}
+
+/* ============================================================
+   NATIONS TAB
+   ============================================================ */
+function initNations() {
+  renderNationsGrid(DB);
+}
+function filterNations() {
+  const q = document.getElementById('nationsSearch').value.toLowerCase().trim();
+  const filtered = q ? DB.filter(t=>t.name.toLowerCase().includes(q)||t.conf.toLowerCase().includes(q)) : DB;
+  renderNationsGrid(filtered);
+}
+function renderNationsGrid(teams) {
+  const el = document.getElementById('nationsGrid');
+  const fLabel = form => {const pts=form.reduce((s,r)=>s+(r==='W'?3:r==='D'?1:0),0);const max=form.length*3;const r=pts/max;return r>=.8?'Excelente':r>=.6?'Buena':r>=.4?'Regular':'Baja';}
+  el.innerHTML = teams.map(t=>`
+    <div class="nation-card" onclick="showNationDetail('${t.id}')">
+      <div class="nc-flag">${t.flag}</div>
+      <div class="nc-name">${t.name}</div>
+      <div class="nc-meta">FIFA #${t.fifa} · ${t.conf}</div>
+      <div class="nc-stats">
+        <div class="nc-stat"><div class="nc-stat-val" style="color:var(--cyan)">${t.xg.toFixed(2)}</div><div class="nc-stat-lbl">xG</div></div>
+        <div class="nc-stat"><div class="nc-stat-val" style="color:var(--red)">${t.xga.toFixed(2)}</div><div class="nc-stat-lbl">xGA</div></div>
+        <div class="nc-stat"><div class="nc-stat-val" style="color:var(--green)">${fLabel(t.form)}</div><div class="nc-stat-lbl">Forma</div></div>
+      </div>
+    </div>`).join('');
+}
+function showNationDetail(id) {
+  const t = DB.find(x=>x.id===id);
+  if (!t) return;
+  const panel = document.getElementById('nationDetailPanel');
+  const champProb = CHAMP_PROBS.find(c=>c.id===id);
+  const fPts = t.form.reduce((s,r)=>s+(r==='W'?3:r==='D'?1:0),0);
+  const fPct = (fPts/(t.form.length*3)*100).toFixed(0);
+  panel.style.display='block';
+  panel.innerHTML=`
+    <div class="nation-detail card card-gold fi">
+      <button class="btn-secondary" onclick="this.closest('#nationDetailPanel').style.display='none'" style="margin-bottom:14px;width:auto">← Volver</button>
+      <div class="nd-header">
+        <div class="nd-flag">${t.flag}</div>
+        <div>
+          <div class="nd-title">${t.name}</div>
+          <div class="nd-sub">FIFA #${t.fifa} · ${t.conf} · Grupo ${t.group}</div>
+        </div>
+      </div>
+      <div class="nd-stats-grid">
+        <div class="nd-stat"><div class="nd-stat-val">${t.xg.toFixed(2)}</div><div class="nd-stat-lbl">xG / Partido</div></div>
+        <div class="nd-stat"><div class="nd-stat-val">${t.xga.toFixed(2)}</div><div class="nd-stat-lbl">xGA / Partido</div></div>
+        <div class="nd-stat"><div class="nd-stat-val">${fPct}%</div><div class="nd-stat-lbl">Forma %</div></div>
+        <div class="nd-stat"><div class="nd-stat-val">${t.titles}</div><div class="nd-stat-lbl">Títulos WC</div></div>
+        <div class="nd-stat"><div class="nd-stat-val">${champProb?champProb.pct+'%':'—'}</div><div class="nd-stat-lbl">P(Campeón)</div></div>
+        <div class="nd-stat"><div class="nd-stat-val">${(t.xg-t.xga).toFixed(2)}</div><div class="nd-stat-lbl">xG Diferencial</div></div>
+      </div>
+      <div class="sl" style="margin-bottom:8px">FORMA RECIENTE (5 PARTIDOS)</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
+        ${t.form.map(r=>`<div class="fd ${r}">${r}</div>`).join('')}
+      </div>
+      <div class="sl" style="margin-bottom:8px">ANÁLISIS RÁPIDO</div>
+      <p style="font-size:13px;color:var(--text2);line-height:1.7">
+        ${t.name} presenta un <strong style="color:var(--text)">diferencial xG de ${(t.xg-t.xga).toFixed(2)}</strong>, 
+        ${t.xg>1.8?'con alta capacidad ofensiva':'con tendencia defensiva y eficiencia en transiciones'}. 
+        Su forma reciente (${t.form.join('·')}) indica un nivel ${fPct>=70?'<strong style="color:var(--green)">sólido</strong>':fPct>=50?'<strong style="color:var(--yellow)">regular</strong>':'<strong style="color:var(--red)">irregular</strong>'}.
+        ${champProb?`La simulación Monte Carlo le asigna una <strong style="color:var(--gold)">${champProb.pct}% probabilidad de campeón</strong>.`:''}
+      </p>
+      <div style="margin-top:14px">
+        <button class="btn-primary" onclick="preloadMatchTeam('${t.id}')">⚔️ ANALIZAR PARTIDO CON ${t.name.toUpperCase()}</button>
+      </div>
+    </div>`;
+  panel.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function preloadMatchTeam(id) {
+  const t = DB.find(x=>x.id===id);
+  if (!t) return;
+  switchTab('match');
+  if (!scoutState.home) {
+    confirmTeam('home', t);
+  } else {
+    confirmTeam('away', t);
+  }
+}
+
+/* ============================================================
+   TAB NAVIGATION
+   ============================================================ */
+function switchTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('tab-'+name)?.classList.add('active');
+  document.getElementById('nav-'+name)?.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ============================================================
+   SCOUT / SEARCH — WORLD CUP TEAMS
+   ============================================================ */
+const scoutState = {home:null, away:null};
+const dropdownFocusIdx = {home:-1, away:-1};
+const STATE = {homeData:null, awayData:null};
+let loadSteps = {};
+
+function searchDB(q) {
+  if (!q || !q.trim()) return DB.slice(0,12);
+  q = q.trim().toLowerCase();
+  return DB.filter(t=>
+    t.name.toLowerCase().includes(q) ||
+    t.flag.includes(q) ||
+    t.conf.toLowerCase().includes(q) ||
+    t.id.includes(q)
+  ).slice(0,10);
+}
+function highlightMatch(text, q) {
+  if (!q) return text;
+  const re = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
+  return text.replace(re, '<mark>$1</mark>');
+}
+
+function initScoutInput(side) {
+  const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+  const input = document.getElementById(`si${cap(side)}`);
+  const dd = document.getElementById(`sd${cap(side)}`);
+
+  input.addEventListener('input', () => {
+    dropdownFocusIdx[side] = -1;
+    renderDropdown(side, input.value);
+    document.getElementById(`si${cap(side)}Clear`).classList.toggle('visible', input.value.length>0);
+  });
+  input.addEventListener('focus', () => renderDropdown(side, input.value));
+  input.addEventListener('keydown', e => {
+    const items = dd.querySelectorAll('.sd-item');
+    if (e.key==='ArrowDown'){e.preventDefault();dropdownFocusIdx[side]=Math.min(dropdownFocusIdx[side]+1,items.length-1);updateFocusedItem(items,dropdownFocusIdx[side]);}
+    else if(e.key==='ArrowUp'){e.preventDefault();dropdownFocusIdx[side]=Math.max(dropdownFocusIdx[side]-1,0);updateFocusedItem(items,dropdownFocusIdx[side]);}
+    else if(e.key==='Enter'){if(dropdownFocusIdx[side]>=0&&items[dropdownFocusIdx[side]])items[dropdownFocusIdx[side]].click();else{const r=searchDB(input.value);if(r.length)confirmTeam(side,r[0]);}}
+    else if(e.key==='Escape')dd.classList.remove('open');
+  });
+  document.addEventListener('click', e=>{if(!input.closest('.scout-field').contains(e.target))dd.classList.remove('open');});
+}
+function updateFocusedItem(items,idx){items.forEach((el,i)=>el.classList.toggle('focused',i===idx));if(items[idx])items[idx].scrollIntoView({block:'nearest'});}
+function renderDropdown(side, query) {
+  const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+  const dd = document.getElementById(`sd${cap(side)}`);
+  const results = searchDB(query);
+  const q = query.trim();
+  if(!results.length){dd.innerHTML=`<div class="sd-no-results">Sin resultados. Intentá: Argentina, Brasil, España...</div>`;dd.classList.add('open');return;}
+  let html = '';
+  if(q) html += `<div class="sd-section">🔍 Resultados — FIFA 2026</div>`;
+  results.forEach(t=>{
+    const isSel = scoutState[side]?.id===t.id;
+    const nameHL = q ? highlightMatch(t.name, q) : t.name;
+    html += `<div class="sd-item ${isSel?'selected-item':''}" onclick="confirmTeam('${side}','${t.id}')">
+      <div class="sd-flag">${t.flag}</div>
+      <div class="sd-info">
+        <div class="sd-name">${nameHL}</div>
+        <div class="sd-meta">FIFA #${t.fifa} · ${t.conf} · Grupo ${t.group}</div>
+      </div>
+      <div class="sd-rating">xG ${t.xg.toFixed(2)}</div>
+    </div>`;
+  });
+  dd.innerHTML = html;
+  dd.classList.add('open');
+}
+function confirmTeam(side, idOrObj) {
+  const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+  const team = typeof idOrObj==='string' ? DB.find(t=>t.id===idOrObj) : idOrObj;
+  if(!team) return;
+  scoutState[side] = team;
+  const input = document.getElementById(`si${cap(side)}`);
+  input.value = team.name;
+  input.classList.add('confirmed');
+  document.getElementById(`sd${cap(side)}`).classList.remove('open');
+  document.getElementById(`si${cap(side)}Clear`).classList.add('visible');
+  document.getElementById(`cb${cap(side)}Flag`).textContent = team.flag;
+  document.getElementById(`cb${cap(side)}Name`).textContent = team.name;
+  document.getElementById(`cb${cap(side)}Meta`).textContent = `FIFA #${team.fifa} · ${team.conf} · Grupo ${team.group}`;
+  document.getElementById(`cb${cap(side)}`).classList.add('visible');
+  // Show cards once both are selected
+  if(scoutState.home && scoutState.away){
+    document.getElementById('oddsCard').style.display='block';
+    document.getElementById('manualCard').style.display='block';
+  }
+}
+function clearScoutInput(side) {
+  const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+  scoutState[side] = null;
+  const input = document.getElementById(`si${cap(side)}`);
+  input.value='';
+  input.classList.remove('confirmed');
+  input.focus();
+  document.getElementById(`si${cap(side)}Clear`).classList.remove('visible');
+  document.getElementById(`cb${cap(side)}`).classList.remove('visible');
+  document.getElementById(`sd${cap(side)}`).classList.remove('open');
+}
+
+/* ============================================================
+   MATCH ANALYSIS FLOW
+   ============================================================ */
+async function runMatchAnalysis() {
+  const hn = document.getElementById('siHome').value.trim();
+  const an = document.getElementById('siAway').value.trim();
+  if (!hn || !an) { alert('Seleccioná ambas selecciones.'); return; }
+
+  document.getElementById('scoutBtn').disabled = true;
+  document.getElementById('scoutResults').style.display='none';
+  document.getElementById('scoutCTA').style.display='none';
+  showLoad(true, 'Consultando datos mundialistas...');
+  initSteps();
+
+  try {
+    const [hd, ad] = await Promise.all([
+      fetchTeamData(hn, 'home', scoutState.home),
+      fetchTeamData(an, 'away', scoutState.away),
+    ]);
+    STATE.homeData = hd; STATE.awayData = ad;
+    setStep('calc','done','Datos listos ✓');
+    showLoad(false);
+    const el = document.getElementById('scoutResults');
+    el.innerHTML = renderStc(hd,'home') + renderStc(ad,'away');
+    el.style.display = 'flex';
+    el.style.flexDirection = 'column';
+    el.style.gap = '8px';
+    document.getElementById('scoutCTA').style.display = 'block';
+  } catch(e) {
+    showLoad(false);
+    alert('Error: '+e.message);
+  }
+  document.getElementById('scoutBtn').disabled = false;
+}
+async function analyzeFromScout() {
+  if(!STATE.homeData||!STATE.awayData){alert('Buscá los equipos primero.');return;}
+  const h={...STATE.homeData}, a={...STATE.awayData};
+  const manOn = document.getElementById('manualToggle').checked;
+  if(manOn){
+    h.gf=parseFloat(document.getElementById('homeAttack').value)||h.gf;
+    h.gc=parseFloat(document.getElementById('homeDefense').value)||h.gc;
+    h.form=getSlots('home');
+    a.gf=parseFloat(document.getElementById('awayAttack').value)||a.gf;
+    a.gc=parseFloat(document.getElementById('awayDefense').value)||a.gc;
+    a.form=getSlots('away');
+  }
+  document.getElementById('homeAttack').value=h.gf.toFixed(2);
+  document.getElementById('homeDefense').value=h.gc.toFixed(2);
+  document.getElementById('awayAttack').value=a.gf.toFixed(2);
+  document.getElementById('awayDefense').value=a.gc.toFixed(2);
+  syncSlots('home',h.form); syncSlots('away',a.form);
+  const factor=parseFloat(document.getElementById('homeFactor').value)||1.0;
+  const odds=getOdds();
+  showLoad(true,'Ejecutando modelo probabilístico Poisson + xG...');
+  initSteps(); setStep('home','done',h.name); setStep('away','done',a.name); setStep('calc','active','Distribución Poisson...');
+  await sleep(450);
+  const lam=calcLambdas(h,a,factor);
+  const mat=buildMatrix(lam.lH,lam.lA);
+  const probs=extractProbs(mat);
+  const markets=analyzeMarkets(probs,odds);
+  const analysis=genAnalysis(h,a,lam,probs,markets);
+  setStep('calc','done','Análisis IA completo ✓');
+  await sleep(200);
+  showLoad(false);
+  renderResults(h,a,lam,probs,markets,mat,analysis);
+}
+
+/* ============================================================
+   FETCH TEAM DATA
+   ============================================================ */
+async function fetchTeamData(name, side, mockTeam) {
+  setStep(side,'active',`Buscando ${name}...`);
+  if(!CFG.apiKey){
+    await sleep(400+Math.random()*200);
+    const team = mockTeam || DB.find(t=>t.name.toLowerCase()===name.toLowerCase()) || DB[0];
+    setStep(side,'done',`✓ ${team.name} (WC IQ DB)`);
+    return makeMockResult(team, side);
+  }
+  try {
+    const teamInfo = await API.searchTeam(name);
+    setStep(side,'active',`Stats ${teamInfo.name} (T${CFG.season})...`);
+    let gf=0,gc=0,played=0,leagueName='',leagueCountry='';
+    try {
+      const{stats}=await API.teamStats(teamInfo.id);
+      gf=parseFloat(stats.goals?.for?.average?.total||'0');
+      gc=parseFloat(stats.goals?.against?.average?.total||'0');
+      played=stats.fixtures?.played?.total||0;
+      leagueName=stats.league?.name||'';
+      leagueCountry=stats.league?.country||'';
+    } catch(statsErr){
+      const mockRef=mockTeam||DB.find(t=>t.name.toLowerCase()===name.toLowerCase())||DB[0];
+      gf=mockRef.xg; gc=mockRef.xga;
+    }
+    setStep(side,'active',`Últimos partidos...`);
+    const fixtures=await API.lastFixtures(teamInfo.id,5);
+    const form=fixtures.map(f=>{const isHome=f.teams.home.id===teamInfo.id;const gFor=isHome?(f.goals.home??0):(f.goals.away??0);const gAgst=isHome?(f.goals.away??0):(f.goals.home??0);return gFor>gAgst?'W':gFor<gAgst?'L':'D';});
+    while(form.length<5)form.unshift('D');
+    setStep(side,'done',`✓ ${teamInfo.name} — LIVE`);
+    updateStatusPill('live');
+    return{id:String(teamInfo.id),name:teamInfo.name,logoUrl:teamInfo.logo,flag:'🏳️',gf:gf||1.3,gc:gc||1.1,form,matchesPlayed:played,dataSource:'live'};
+  } catch(e){
+    const mockRef=mockTeam||DB.find(t=>t.name.toLowerCase()===name.toLowerCase())||DB[0];
+    updateStatusPill('error');
+    setStep(side,'done',`⚠ ${mockRef.name} (fallback)`);
+    return makeMockResult(mockRef, side);
+  }
+}
+function makeMockResult(team,side){
+  return{id:team.id,name:team.name,flag:team.flag,logoUrl:null,gf:team.xg,gc:team.xga,form:[...team.form],matchesPlayed:12,dataSource:'wciq'};
+}
+
+/* ============================================================
+   LOADING
+   ============================================================ */
+function initSteps(){loadSteps={home:{s:'pending',t:'Selección local'},away:{s:'pending',t:'Selección visitante'},calc:{s:'pending',t:'Calculando modelo'}};renderSteps();}
+function setStep(k,s,t){loadSteps[k]={s,t};renderSteps();}
+function renderSteps(){document.getElementById('loadingSteps').innerHTML=Object.entries(loadSteps).map(([,v])=>`<div class="lstep ${v.s}"><span>${v.s==='done'?'✓':v.s==='active'?'◉':'○'}</span><span>${v.t}</span></div>`).join('');}
+function showLoad(show,txt){const c=document.getElementById('loadingCard');c.classList.toggle('visible',show);if(txt)document.getElementById('loadingTxt').textContent=txt;}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ============================================================
+   POISSON ENGINE
+   ============================================================ */
+function pmf(lambda,k){if(lambda<=0)return k===0?1:0;let lp=-lambda+k*Math.log(lambda);for(let i=2;i<=k;i++)lp-=Math.log(i);return Math.exp(lp);}
+function buildMatrix(lH,lA){const max=CFG.maxGoals,m=[];for(let h=0;h<=max;h++){const r=[];for(let a=0;a<=max;a++)r.push(pmf(lH,h)*pmf(lA,a));m.push(r);}return m;}
+function extractProbs(m){let p1=0,pX=0,p2=0,ov=0,bt=0;m.forEach((r,h)=>r.forEach((p,a)=>{if(h>a)p1+=p;if(h===a)pX+=p;if(h<a)p2+=p;if(h+a>2.5)ov+=p;if(h>0&&a>0)bt+=p;}));return{home:p1,draw:pX,away:p2,over25:ov,under25:1-ov,btts:bt,noBtts:1-bt};}
+
+/* ============================================================
+   FORM ENGINE
+   ============================================================ */
+const FP={W:3,D:1,L:0};
+const fPts=form=>form.reduce((s,r)=>s+(FP[r]||0),0);
+const fMult=form=>{const r=fPts(form)/(form.length*3);return 0.86+r*0.28;};
+const fLabel=form=>{const r=fPts(form)/(form.length*3);return r>=.8?'excelente':r>=.6?'buena':r>=.4?'regular':r>=.2?'mala':'muy mala'};
+function fTrend(form){if(form.length<4)return'estable';const rec=form.slice(-2).map(r=>FP[r]||0),old=form.slice(0,3).map(r=>FP[r]||0);const ra=rec.reduce((a,b)=>a+b,0)/rec.length,oa=old.reduce((a,b)=>a+b,0)/old.length;return ra>oa+.5?'ascendente':ra<oa-.5?'descendente':'estable';}
+
+function calcLambdas(h,a,factor){
+  const avg=CFG.leagueAvg;
+  // xG-based Poisson con ponderación de forma
+  const lH=Math.max(0.1,(h.gf/avg)*(a.gc/avg)*avg*factor*fMult(h.form));
+  const lA=Math.max(0.1,(a.gf/avg)*(h.gc/avg)*avg*(1/(factor*0.9))*fMult(a.form));
+  return{lH,lA};
+}
+
+/* ============================================================
+   VALUE BET ENGINE
+   ============================================================ */
+const impl=o=>o>1?1/o:0;
+const evCalc=(p,o)=>p*o-1;
+const edgeCalc=(p,o)=>p-impl(o);
+const kellyCalc=(p,o)=>{const b=o-1;return Math.max(0,Math.min((p*b-(1-p))/b,.25));};
+function analyzeMarkets(probs,odds){
+  return [
+    {label:'Victoria Local',icon:'🏠',prob:probs.home,odd:odds.o1},
+    {label:'Empate',icon:'➖',prob:probs.draw,odd:odds.oX},
+    {label:'Vic. Visitante',icon:'✈️',prob:probs.away,odd:odds.o2},
+    {label:'Over 2.5',icon:'📈',prob:probs.over25,odd:odds.oOver},
+    {label:'Under 2.5',icon:'📉',prob:probs.under25,odd:odds.oUnder},
+    {label:'BTTS Sí',icon:'⚽',prob:probs.btts,odd:odds.oBTTS},
+  ].filter(m=>m.odd&&m.odd>=1.01).map(m=>({
+    ...m,impl:impl(m.odd),ev:evCalc(m.prob,m.odd),edge:edgeCalc(m.prob,m.odd),kelly:kellyCalc(m.prob,m.odd),
+    isValue:evCalc(m.prob,m.odd)>CFG.minEV&&edgeCalc(m.prob,m.odd)>CFG.minEdge,
+  }));
+}
+
+/* ============================================================
+   AI TACTICAL ANALYSIS
+   ============================================================ */
+function genAnalysis(h,a,lam,probs,markets) {
+  const hn=h.name,an=a.name;
+  const hF=fLabel(h.form),aF=fLabel(a.form),hT=fTrend(h.form),aT=fTrend(a.form);
+  const tot=(lam.lH+lam.lA).toFixed(2);
+  const vals=markets.filter(m=>m.isValue);
+  const maxP=Math.max(probs.home,probs.away);
+  const conf=Math.min(95,Math.round(48+(maxP-Math.min(probs.home,probs.away))*65+Math.abs(fPts(h.form)-fPts(a.form))*3));
+
+  let t='';
+  // Párrafo ofensivo/defensivo — contexto mundial
+  t+='<p>';
+  const gfd=h.gf-a.gf;
+  if(gfd>.3)t+=`<strong>${hn}</strong> llega al encuentro con una capacidad ofensiva superior, proyectando <em>${h.gf.toFixed(2)} xG por partido</em> frente a los ${a.gf.toFixed(2)} de <strong>${an}</strong>. `;
+  else if(gfd<-.3)t+=`<strong>${an}</strong> presenta mayor potencia de ataque en este duelo mundialista, con <em>${a.gf.toFixed(2)} xG/partido</em> versus los ${h.gf.toFixed(2)} del local. `;
+  else t+=`Los xG ofensivos son equivalentes en este encuentro: <strong>${hn}</strong> proyecta ${h.gf.toFixed(2)} y <strong>${an}</strong> ${a.gf.toFixed(2)} goles esperados por partido. `;
+  const gcd=h.gc-a.gc;
+  if(gcd<-.2)t+=`Defensivamente, <strong>${hn}</strong> es el más sólido del duelo, concediendo <em>${h.gc.toFixed(2)} xGA/partido</em>.`;
+  else if(gcd>.2)t+=`La estructura defensiva de <strong>${an}</strong> es más resistente, absorbiendo solo <em>${a.gc.toFixed(2)} xG contra por partido</em>.`;
+  else t+=`Los xGA están equilibrados (${h.gc.toFixed(2)} vs ${a.gc.toFixed(2)} por partido), lo que sugiere un partido tácticamente cerrado.`;
+  t+='</p>';
+
+  // Forma
+  t+='<p>';
+  const fc=fPts(h.form)-fPts(a.form);
+  if(fc>3){
+    t+=`La forma reciente inclina el análisis hacia <em>${hn}</em>: nivel <strong>${hF}</strong> (${h.form.join('·')}) con tendencia <strong>${hT}</strong>. <strong>${an}</strong> atraviesa una racha <strong>${aF}</strong> (${a.form.join('·')}), factor que el modelo penaliza en los λ esperados.`;
+  } else if(fc<-3){
+    t+=`El momento actual del torneo favorece a <strong>${an}</strong>: nivel <strong>${aF}</strong> (${a.form.join('·')}) con tendencia <strong>${aT}</strong>. La selección local llega en estado <strong>${hF}</strong> (${h.form.join('·')}), señal de alerta en contexto eliminatorio.`;
+  } else {
+    t+=`Ambas selecciones transitan el torneo con niveles de forma similares — <strong>${hn}</strong>: <strong>${hF}</strong> (${h.form.join('·')}, tendencia ${hT}) | <strong>${an}</strong>: <strong>${aF}</strong> (${a.form.join('·')}, tendencia ${aT}). La diferencia táctica y la presión del contexto serán determinantes.`;
+  }
+  t+='</p>';
+
+  // Modelo
+  t+='<p>';
+  t+=`El motor Poisson proyecta <em>λ local=${lam.lH.toFixed(2)}</em> y <em>λ visitante=${lam.lA.toFixed(2)}</em>, para un total esperado de <em>${tot} goles</em>. `;
+  t+=`Distribución de resultados: <strong>${(probs.home*100).toFixed(1)}% victoria local</strong> · <strong>${(probs.draw*100).toFixed(1)}% empate</strong> · <strong>${(probs.away*100).toFixed(1)}% visitante</strong>. `;
+  t+=probs.over25>.55?`El escenario de Over 2.5 es el dominante en goles (<em>${(probs.over25*100).toFixed(1)}%</em>). `:`El modelo proyecta un partido de baja producción ofensiva (Under 2.5: <em>${(probs.under25*100).toFixed(1)}%</em>). `;
+  t+=`Ambos marcan (BTTS): <strong>${(probs.btts*100).toFixed(1)}%</strong>.`;
+  t+='</p>';
+
+  // Value
+  t+='<p>';
+  if(!vals.length){
+    t+=`⚠️ <strong>Sin edge detectado</strong> en las cuotas actuales. `;
+    const best=[...markets].sort((a,b)=>b.ev-a.ev)[0];
+    if(best)t+=`El mercado más cercano: <em>${best.label}</em> con EV ${(best.ev*100).toFixed(1)}%, por debajo del umbral mínimo (+${(CFG.minEdge*100).toFixed(0)}%). Opción recomendada: buscar mejores cuotas o abstenerse.`;
+  } else {
+    t+=`✅ <strong>${vals.length} mercado${vals.length>1?'s':''} con EV positivo detectados</strong>: `;
+    vals.sort((a,b)=>b.ev-a.ev).forEach((m,i)=>{
+      t+=`<em>${m.label}</em> @ ${m.odd.toFixed(2)} — EV <strong>+${(m.ev*100).toFixed(1)}%</strong>, Kelly ${(m.kelly*100).toFixed(1)}%`;
+      if(i<vals.length-1)t+=' · ';
+    });
+    t+='.';
+  }
+  t+='</p>';
+
+  // Veredicto
+  const dom=probs.home>probs.away?{team:hn,p:probs.home}:{team:an,p:probs.away};
+  t+='<div class="verdict-box"><div class="verdict-title">🎯 VEREDICTO MUNDIALISTA</div><div class="verdict-text">';
+  if(vals.length){
+    const best=vals[0];
+    t+=`El modelo favorece a <strong>${dom.team}</strong> (${(dom.p*100).toFixed(1)}%). La apuesta con mayor edge: <strong>${best.label}</strong> @ ${best.odd.toFixed(2)}, EV <strong>+${(best.ev*100).toFixed(1)}%</strong>, edge +${(best.edge*100).toFixed(1)}%. Tamaño Kelly: <em>${(best.kelly*100).toFixed(1)}% del bankroll</em>.`;
+  } else {
+    t+=`El modelo favorece a <strong>${dom.team}</strong> (${(dom.p*100).toFixed(1)}%), pero las cuotas actuales ya capitalizan esa probabilidad. <strong>No apostar</strong> es la decisión óptima cuando no hay edge matemático.`;
+  }
+  t+='</div></div>';
+
+  return{html:t,confidence:conf,vals};
+}
+
+/* ============================================================
+   RENDER RESULTS
+   ============================================================ */
+function pct(v){return(v*100).toFixed(1)+'%'}
+function renderResults(h,a,lam,probs,markets,mat,analysis){
+  document.getElementById('rTitle').textContent=`${h.name} vs ${a.name}`;
+  document.getElementById('rMeta').textContent=`Poisson · xG · Factor ×${parseFloat(document.getElementById('homeFactor').value).toFixed(2)} · ${new Date().toLocaleString('es-AR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}`;
+  document.getElementById('rHL').textContent=h.name;
+  document.getElementById('rAL').textContent=a.name;
+  document.getElementById('rLH').textContent=lam.lH.toFixed(2);
+  document.getElementById('rLA').textContent=lam.lA.toFixed(2);
+  document.getElementById('rLT').textContent=(lam.lH+lam.lA).toFixed(2);
+  const maxP=Math.max(probs.home,probs.draw,probs.away);
+  setProbCard('H',pct(probs.home),h.name,probs.home===maxP,'var(--cyan)');
+  setProbCard('D',pct(probs.draw),'Empate',probs.draw===maxP,'var(--yellow)');
+  setProbCard('A',pct(probs.away),a.name,probs.away===maxP,'var(--blue)');
+  document.getElementById('rOver').textContent=pct(probs.over25);
+  document.getElementById('rUnder').textContent=pct(probs.under25);
+  document.getElementById('rBTTS').textContent=pct(probs.btts);
+  document.getElementById('rNoBTTS').textContent=pct(probs.noBtts);
+  renderVB(markets);
+  document.getElementById('concBody').innerHTML=analysis.html;
+  // Confidence
+  const conf=analysis.confidence;
+  setTimeout(()=>{document.getElementById('confFill').style.width=conf+'%'},100);
+  document.getElementById('confPct').textContent=conf+'%';
+  const tier=conf>=78?'ct-high':conf>=60?'ct-med':conf>=45?'ct-low':'ct-chaos';
+  const tierLabel=conf>=78?'◉ HIGH CONFIDENCE':conf>=60?'◉ MEDIUM':conf>=45?'◉ LOW':'◉ CHAOTIC MATCH';
+  const tb=document.getElementById('confTierBadge');
+  tb.className='conf-tier '+tier;
+  tb.textContent=tierLabel;
+  renderRisk(probs,analysis.vals);
+  renderMatrix(mat);
+  const panel=document.getElementById('rPanel');
+  panel.style.display='flex';panel.style.flexDirection='column';panel.style.gap='12px';
+  setTimeout(()=>panel.scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
+function setProbCard(s,pStr,team,isDom,color){
+  document.getElementById('pc'+s).classList.toggle('dom',isDom);
+  const p=document.getElementById('pp'+s);p.textContent=pStr;p.className='pc-pct'+(isDom?' dom':'');
+  const t=document.getElementById('pt'+s);if(t)t.textContent=team;
+  const b=document.getElementById('pb'+s);b.style.background=color;
+  setTimeout(()=>{b.style.width=pStr},80);
+}
+function renderVB(markets){
+  const c=document.getElementById('vbC');
+  if(!markets.length){c.innerHTML=`<div style="color:var(--text3);font-family:var(--mono);font-size:12px;padding:8px 0">Ingresá las cuotas para ver el análisis de value bets.</div>`;return;}
+  c.innerHTML=[...markets].sort((a,b)=>b.ev-a.ev).map(m=>{
+    const pos=m.ev>0;
+    return`<div class="vb-card ${m.isValue?'val':'noval'}">
+      <div><div class="vb-mkt">${m.icon} ${m.label}</div>
+      <div class="vb-det"><span>Modelo:<strong>${(m.prob*100).toFixed(1)}%</strong></span><span>Impl:<strong>${(m.impl*100).toFixed(1)}%</strong></span><span>Edge:<strong style="color:${pos?'var(--green)':'var(--red)'}">${m.edge>0?'+':''}${(m.edge*100).toFixed(1)}%</strong></span><span>Cuota:<strong>${m.odd.toFixed(2)}</strong></span></div>
+      ${m.isValue?`<div class="kb-w"><div class="kb" style="width:${Math.min(m.kelly*400,100)}%"></div></div>`:''}</div>
+      <div style="text-align:right"><div class="vb-ev ${pos?'pos':'neg'}">${pos?'+':''}${(m.ev*100).toFixed(1)}%</div>${m.isValue?`<span class="badge badge-g">✅ VALUE</span><br><span style="font-family:var(--mono);font-size:10px;color:var(--text3)">Kelly ${(m.kelly*100).toFixed(1)}%</span>`:`<span class="badge badge-r">NO VALUE</span>`}</div>
+    </div>`;
+  }).join('');
+}
+function renderRisk(probs,vals){
+  const best=vals.length?Math.max(...vals.map(m=>m.ev*100)):0;
+  document.getElementById('riskRow').innerHTML=`
+    <div class="ri"><div class="ri-icon">📊</div><div class="ri-lbl">Max EV</div><div class="ri-val" style="color:${best>5?'var(--green)':best>0?'var(--yellow)':'var(--red)'}">${best>0?'+'+best.toFixed(1)+'%':'—'}</div></div>
+    <div class="ri"><div class="ri-icon">⚖️</div><div class="ri-lbl">Prob empate</div><div class="ri-val" style="color:var(--yellow)">${(probs.draw*100).toFixed(1)}%</div></div>
+    <div class="ri"><div class="ri-icon">⚽</div><div class="ri-lbl">Goles exp.</div><div class="ri-val" style="color:var(--gold)">${document.getElementById('rLT').textContent}</div></div>`;
+}
+function renderMatrix(mat){
+  const max=mat.length;let mx=0;
+  mat.forEach(r=>r.forEach(v=>{if(v>mx)mx=v;}));
+  let h=`<tr><th style="font-size:8px;background:var(--bg0)">↓L/V→</th>`;
+  for(let j=0;j<max;j++)h+=`<th>${j}</th>`;h+='</tr>';
+  for(let i=0;i<max;i++){h+=`<tr><th>${i}</th>`;
+    for(let j=0;j<max;j++){const r=mat[i][j]/mx;const cls=r>.65?'h3':r>.3?'h2':r>.1?'h1':'';h+=`<td class="${cls}">${(mat[i][j]*100).toFixed(1)}%</td>`;}
+    h+='</tr>';}
+  document.getElementById('matrixT').innerHTML=h;
+}
+function renderStc(d,side){
+  const isHome=side==='home';
+  const formDots=d.form.map(r=>`<div class="fd ${r}">${r}</div>`).join('');
+  const dsClass=d.dataSource==='live'?'sb-live':'sb-demo';
+  const dsLabel=d.dataSource==='live'?'● LIVE':'● WC IQ';
+  return`<div class="stc loaded">
+    <div class="stc-hdr">
+      <div class="stc-flag">${d.flag||'🏳️'}</div>
+      <div class="stc-info"><div class="stc-name">${d.name}</div><div class="stc-meta">${d.matchesPlayed} PJ · ${d.dataSource==='live'?'API-Football':'WorldCup IQ DB'}</div></div>
+      <div class="stc-badges">
+        <div class="sb ${isHome?'sb-home':'sb-away'}">${isHome?'🏠 LOCAL':'✈️ VISIT'}</div>
+        <div class="sb ${dsClass}">${dsLabel}</div>
+      </div>
+    </div>
+    <div class="stc-stats">
+      <div class="ss"><div class="ss-val" style="color:var(--cyan)">${d.gf.toFixed(2)}</div><div class="ss-lbl">xG</div></div>
+      <div class="ss"><div class="ss-val" style="color:var(--red)">${d.gc.toFixed(2)}</div><div class="ss-lbl">xGA</div></div>
+      <div class="ss"><div class="ss-val" style="color:${d.gf-d.gc>=0?'var(--green)':'var(--red)'}">${(d.gf-d.gc).toFixed(2)}</div><div class="ss-lbl">DIF</div></div>
+      <div class="ss"><div class="ss-val" style="color:var(--gold)">${fPts(d.form)}</div><div class="ss-lbl">PTS</div></div>
+      <div class="ss"><div class="ss-val" style="color:var(--text2)">${d.form.filter(r=>r==='W').length}</div><div class="ss-lbl">WINS</div></div>
+    </div>
+    <div class="stc-form"><div class="stc-form-lbl">Forma:</div>${formDots}</div>
+  </div>`;
+}
+
+/* ============================================================
+   MONTE CARLO SIMULATION ENGINE
+   ============================================================ */
+let currentSimType = 'champion';
+function selectSimType(type) {
+  currentSimType = type;
+  document.querySelectorAll('.sim-type-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('simBtn-'+type).classList.add('active');
+}
+
+async function runSimulation() {
+  document.getElementById('simRunBtn').disabled = true;
+  document.getElementById('simLoadingCard').classList.add('visible');
+  document.getElementById('simResults').style.display = 'none';
+  document.getElementById('simLoadingTxt').textContent = 'Ejecutando 100.000 simulaciones del torneo...';
+
+  await sleep(100);
+  // Run Monte Carlo in background
+  const results = await runMonteCarlo(100000, currentSimType);
+  await sleep(300);
+
+  document.getElementById('simLoadingCard').classList.remove('visible');
+  document.getElementById('simRunBtn').disabled = false;
+  renderSimResults(results, currentSimType);
+}
+
+async function runMonteCarlo(N, simType) {
+  // For each team compute their champion probability
+  const champCounts = {};
+  DB.forEach(t=>champCounts[t.id]=0);
+
+  // Simplified tournament simulation: each team's probability
+  // based on their xG differential and form
+  const scores = DB.map(t=>{
+    const fMul = fMult(t.form);
+    const xgDiff = t.xg - t.xga;
+    const rankBonus = Math.max(0, (50-t.fifa)/50);
+    return{id:t.id, score: fMul * (1 + xgDiff*0.4) * (1 + rankBonus*0.3) * (Math.random()*0.1+0.95)};
+  });
+
+  // Run N simulations
+  for(let i=0;i<N;i++){
+    // Sample champion probabilistically weighted by score
+    const perturbed = DB.map(t=>{
+      const base = scores.find(s=>s.id===t.id).score;
+      // Add randomness via simulated xG variation
+      const noise = 0.8 + Math.random()*0.4;
+      return{id:t.id, val: base * noise};
+    });
+    // Tournament: 7 rounds, each round halves the pool
+    let pool = [...perturbed];
+    while(pool.length > 1){
+      const nextPool = [];
+      for(let j=0;j<pool.length;j+=2){
+        if(!pool[j+1]){nextPool.push(pool[j]);continue;}
+        const a=pool[j], b=pool[j+1];
+        const pA = a.val/(a.val+b.val);
+        nextPool.push(Math.random()<pA ? a : b);
+      }
+      pool = nextPool;
+    }
+    if(pool[0]) champCounts[pool[0].id]=(champCounts[pool[0].id]||0)+1;
+  }
+
+  // Normalize to percentages
+  const results = DB.map(t=>({
+    id:t.id, name:t.name, flag:t.flag, fifa:t.fifa,
+    pct: ((champCounts[t.id]||0)/N*100)
+  })).sort((a,b)=>b.pct-a.pct);
+
+  return results;
+}
+
+function renderSimResults(results, simType) {
+  const top = results.slice(0,14);
+  const max = top[0].pct;
+  const colors = ['#f59e0b','#d97706','#b45309','#92400e','#78350f','#fbbf24','#f97316','#ef4444','#a855f7','#3b82f6','#10b981','#06b6d4','#8b5cf6','#ec4899'];
+
+  document.getElementById('champList').innerHTML = top.map((t,i)=>{
+    const w = (t.pct/max*100).toFixed(1);
+    return `<div class="champ-item">
+      <span class="champ-pos">${i+1}</span>
+      <span class="champ-flag">${t.flag}</span>
+      <span class="champ-name">${t.name}</span>
+      <div class="champ-bar-w"><div class="champ-bar" style="width:0%;background:${colors[i]}" data-w="${w}%"></div></div>
+      <span class="champ-pct" style="color:${colors[i]}">${t.pct.toFixed(1)}%</span>
+    </div>`;
+  }).join('');
+
+  setTimeout(()=>{document.querySelectorAll('.champ-bar').forEach(b=>b.style.width=b.dataset.w)},100);
+
+  // Analysis text
+  const top3 = results.slice(0,3);
+  const darkHorse = results.slice(6,10).reduce((a,b)=>a.pct>b.pct?a:b);
+  const overrated = results.filter(t=>{
+    const champ = CHAMP_PROBS.find(c=>c.id===t.id);
+    return champ && champ.pct > t.pct+3;
+  }).slice(0,2);
+
+  let analysis = `<p>Luego de <strong>100.000 iteraciones Monte Carlo</strong> del torneo completo, el modelo posiciona a <strong style="color:var(--gold)">${top3[0].name}</strong> como principal favorito con una probabilidad de campeón del <em>${top3[0].pct.toFixed(1)}%</em>.</p>`;
+  analysis += `<p>El podio de favoritos lo completan <strong>${top3[1].name}</strong> (${top3[1].pct.toFixed(1)}%) y <strong>${top3[2].name}</strong> (${top3[2].pct.toFixed(1)}%), quienes combinan xG ofensivo sólido con estabilidad defensiva.</p>`;
+  if(darkHorse) analysis += `<p>🎭 <strong>Dark Horse de la simulación:</strong> <em>${darkHorse.flag} ${darkHorse.name}</em> (${darkHorse.pct.toFixed(1)}%), que supera las expectativas del mercado con su xG diferencial positivo y consistencia en forma reciente.</p>`;
+  if(overrated.length) analysis += `<p>⚠️ <strong>Selecciones posiblemente sobrevaloradas por el mercado:</strong> ${overrated.map(t=>`<em>${t.flag} ${t.name}</em>`).join(' y ')}. El modelo les asigna menor probabilidad que los pronósticos populares.</p>`;
+
+  document.getElementById('simAnalysis').innerHTML = analysis;
+  document.getElementById('simResults').style.display = 'flex';
+  document.getElementById('simResults').style.flexDirection = 'column';
+  document.getElementById('simResults').style.gap = '12px';
+  setTimeout(()=>document.getElementById('simResults').scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
+
+/* ============================================================
+   UTILS
+   ============================================================ */
+function getOdds(){return{o1:+document.getElementById('odd1').value||0,oX:+document.getElementById('oddX').value||0,o2:+document.getElementById('odd2').value||0,oOver:+document.getElementById('oddOver').value||0,oUnder:+document.getElementById('oddUnder').value||0,oBTTS:+document.getElementById('oddBTTS').value||0};}
+function getSlots(t){return Array.from(document.querySelectorAll(`.forma-slot[data-team="${t}"]`)).map(s=>s.dataset.v==='?'?'D':s.dataset.v);}
+function syncSlots(t,form){document.querySelectorAll(`.forma-slot[data-team="${t}"]`).forEach((s,i)=>{const v=form[i]||'D';s.dataset.v=v;s.textContent=v;});}
+const CYCLE={'?':'W',W:'D',D:'L',L:'?'};
+document.querySelectorAll('.forma-slot').forEach(s=>{
+  s.addEventListener('click',()=>{const n=CYCLE[s.dataset.v]||'W';s.dataset.v=n;s.textContent=n;});
+});
+
+/* ============================================================
+   API CLIENT
+   ============================================================ */
+const API = (() => {
+  const BASE = 'https://v3.football.api-sports.io';
+  let lastDiag = {};
+  async function get(endpoint){
+    const res=await fetch(BASE+endpoint,{headers:{'x-apisports-key':CFG.apiKey}});
+    const data=await res.json();
+    lastDiag.remaining=res.headers.get('x-ratelimit-requests-remaining');
+    lastDiag.limit=res.headers.get('x-ratelimit-requests-limit');
+    if(!res.ok||data.errors?.token)throw new Error(data.errors?.token||`HTTP ${res.status}`);
+    return data;
+  }
+  async function testConnection(){const d=await get('/status');return d.response;}
+  async function searchTeam(name){const d=await get(`/teams?search=${encodeURIComponent(name)}`);if(!d.response?.length)throw new Error(`No encontré "${name}".`);return d.response[0].team;}
+  async function teamStats(teamId){const errors=[];for(const lgId of CFG.leagues){try{const d=await get(`/teams/statistics?team=${teamId}&season=${CFG.season}&league=${lgId}`);const s=d.response;if(!s)continue;const gf=parseFloat(s.goals?.for?.average?.total||'0');const gc=parseFloat(s.goals?.against?.average?.total||'0');if(gf===0&&gc===0)continue;return{stats:s,leagueId:lgId};}catch(e){errors.push(`lg${lgId}: ${e.message}`);}}throw new Error(`Sin stats. Errores: ${errors.slice(0,3).join(', ')}`);}
+  async function lastFixtures(teamId,n){const d=await get(`/fixtures?team=${teamId}&last=${n}&status=FT`);return d.response||[];}
+  return{testConnection,searchTeam,teamStats,lastFixtures,getDiag:()=>lastDiag};
+})();
+
+async function testApiConnection() {
+  if(!CFG.apiKey){showDiag([{icon:'❌',cls:'diag-err',text:'<strong>Sin API key.</strong> Ingresá tu key arriba.'}]);return;}
+  document.getElementById('testBtn').disabled=true;
+  document.getElementById('testBtn').textContent='⏳ Probando...';
+  showDiag([{icon:'⏳',cls:'',text:'Conectando con api-football.com...'}]);
+  try {
+    const status=await API.testConnection();
+    const diag=API.getDiag();
+    const rows=[
+      {icon:'✅',cls:'diag-ok',text:'<strong>Conexión OK.</strong> API respondió.'},
+      {icon:'📊',cls:'',text:`Temporada: <strong>${CFG.season}</strong>`},
+      {icon:'🔢',cls:'',text:`Llamadas restantes: <strong>${diag.remaining||'?'}</strong> de ${diag.limit||'100'}`},
+    ];
+    if(status?.account)rows.push({icon:'👤',cls:'',text:`Cuenta: <code>${status.account.email||'—'}</code>`});
+    showDiag(rows);
+  } catch(e){
+    showDiag([{icon:'❌',cls:'diag-err',text:`<strong>Error:</strong> ${e.message}`},{icon:'💡',cls:'diag-warn',text:'Verificá que la key sea correcta.'}]);
+  }
+  document.getElementById('testBtn').disabled=false;
+  document.getElementById('testBtn').innerHTML='🔄 Probar de nuevo';
+}
+function showDiag(rows){document.getElementById('diagPanel').classList.add('visible');document.getElementById('diagContent').innerHTML=rows.map(r=>`<div class="diag-row"><div class="diag-icon">${r.icon}</div><div class="diag-text ${r.cls||''}">${r.text}</div></div>`).join('');}
+function openModal(){populateSeasonSelect();if(CFG.apiKey){document.getElementById('modalKey').value=CFG.apiKey;document.getElementById('diagPanel').classList.add('visible');}document.getElementById('apiModal').classList.add('open');}
+function closeModal(){document.getElementById('apiModal').classList.remove('open');}
+function saveApiKey(){const key=document.getElementById('modalKey').value.trim();const season=parseInt(document.getElementById('modalSeason').value);CFG.apiKey=key;CFG.season=season;if(key){localStorage.setItem('ba_key',key);localStorage.setItem('ba_season',season);}else{localStorage.removeItem('ba_key');localStorage.removeItem('ba_season');}updateStatusPill(key?'live':'demo');closeModal();}
+function updateStatusPill(mode){const dot=document.getElementById('statusDot');const text=document.getElementById('statusText');if(mode==='live'){dot.className='status-dot live';text.textContent=`LIVE · T${CFG.season}`;}else if(mode==='error'){dot.className='status-dot error';text.textContent='API ERROR';}else{dot.className='status-dot';text.textContent='DEMO';}}
+function populateSeasonSelect(){const sel=document.getElementById('modalSeason');sel.innerHTML='';for(let y=CURRENT_SEASON;y>=CURRENT_SEASON-3;y--){const o=document.createElement('option');o.value=y;o.textContent=`${y}-${y+1}`;if(y===CFG.season)o.selected=true;sel.appendChild(o);}}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+initDashboard();
+initNations();
+initScoutInput('home');
+initScoutInput('away');
+populateSeasonSelect();
+if(CFG.apiKey) updateStatusPill('live');
+</script>
+</body>
+</html>
